@@ -28,3 +28,4 @@ EXAMPLES/DIANN/
 EXAMPLES/VIRUS/
 docs
 inst/doc
+*.Rcheck/
