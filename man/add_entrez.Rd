@@ -4,22 +4,40 @@
 \alias{add_entrez}
 \title{Add Entrez Gene IDs to a Data Frame}
 \usage{
-add_entrez(DE, org = org.Hs.eg.db::org.Hs.eg.db, gene_col = "Genes")
+add_entrez(
+  DE,
+  org = org.Hs.eg.db::org.Hs.eg.db,
+  gene_col = "Genes",
+  uniprot_col = NULL
+)
 }
 \arguments{
-\item{DE}{A data frame, such as one containing differential expression results.}
+\item{DE}{A data frame containing protein-level results.}
 
-\item{org}{An organism annotation database object (e.g., org.Hs.eg.db).}
+\item{org}{An organism annotation database object.}
 
-\item{gene_col}{A character string specifying the name of the column in DE
-that contains the gene symbols.}
+\item{gene_col}{Column containing gene symbols.}
+
+\item{uniprot_col}{Optional UniProt column. NULL detects PG.ProteinGroups
+or Protein_Group when present. Otherwise only symbols are used.}
 }
 \value{
-A data frame with an appended ENTREZID column containing the mapped
-IDs. Returns NULL if no genes can be successfully mapped.
+A data frame with ENTREZID, mapping status and candidate columns.
+Unresolved features retain NA IDs; no feature rows are removed.
 }
 \description{
-Maps gene symbols from a specified column to Entrez IDs using
-clusterProfiler::bitr and joins them back to the original data frame. It also
-cleans gene symbols that may contain multiple entries separated by semicolons.
+Maps protein accessions and gene symbols to unique Entrez IDs.
+Original feature rows and annotations are retained, including unresolved rows.
+}
+\details{
+Semicolon, comma and whitespace delimit identifiers. UniProt is
+preferred, with unique SYMBOL fallback or disambiguation. For Olink rows
+identified by OlinkID, Genes and Assay labels are matched only as complete
+strings, not split into words. Supply a verified gene-symbol column via
+gene_col when available. Explicitly
+conflicting multi-gene targets are excluded from gene-level enrichment.
+}
+\examples{
+add_entrez(data.frame(Genes = c("TP53", "EGFR"),
+                      Protein_Group = c("P04637", "P00533")))
 }

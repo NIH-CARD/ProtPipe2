@@ -41,3 +41,10 @@ Creates a heatmap of pairwise sample correlations, calculated via the Spearman
 method. The function includes a "smart sorting" feature to correctly order
 axes based on numeric parts of labels (e.g., "Day1", "Day2", "Day10").
 }
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+plot_correlation_heatmap(se)
+}

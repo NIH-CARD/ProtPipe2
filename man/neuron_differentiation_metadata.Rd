@@ -1,4 +1,5 @@
 % Generated manually for packaged example data
+\docType{data}
 \name{neuron_differentiation_metadata}
 \alias{neuron_differentiation_metadata}
 \title{Bundled sample metadata for the neuron differentiation example}
@@ -13,12 +14,24 @@ A data frame with 42 rows and 2 columns:
 }
 }
 \source{
-\code{EXAMPLES/basic_example_data/iPSC.csv}
+Laboratory-generated neuronal differentiation proteomics data described by Reilly et al. (2023).
+Original example input: \code{EXAMPLES/basic_example_data/iPSC.csv}.
+}
+\references{
+Reilly L, Lara E, Ramos D, Li Z, et al. (2023). A fully automated FAIMS-DIA mass spectrometry-based proteomic pipeline. Cell Reports Methods, 3(10), 100593.
+\doi{10.1016/j.crmeth.2023.100593}.
 }
 \usage{
-neuron_differentiation_metadata
+data(neuron_differentiation_metadata)
 }
 \description{
 A data frame containing the sample identifiers and ordered differentiation day
 labels used with \code{neuron_differentiation_intensities}.
 }
+
+\examples{
+data(neuron_differentiation_metadata)
+head(neuron_differentiation_metadata)
+}
+
+\keyword{datasets}

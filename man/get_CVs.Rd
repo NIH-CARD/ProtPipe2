@@ -16,7 +16,8 @@ get_CVs(object, condition, min_samples = 2)
 \code{colData} slot which defines the replicate groups.}
 
 \item{min_samples}{The minimum number of replicates in a group required to
-calculate CVs. Groups with fewer samples will be skipped. Defaults to 2.}
+calculate CVs per protein, using finite observed values. Must be an integer
+of at least 2. Insufficient observations yield NA. Defaults to 2.}
 }
 \value{
 A data frame in long format with columns for \code{Protein}, \code{CV}
@@ -27,4 +28,20 @@ Calculates the coefficient of variation (CV) for each protein, grouped by an
 experimental condition. The CV is a standardized measure of dispersion,
 calculated as the standard deviation divided by the mean, and is often used
 to assess the reproducibility of replicates within a condition group.
+}
+\details{
+Use nonnegative linear-scale MS intensities before log2 transformation
+and imputation. CV is 100 times sample SD divided by the arithmetic mean.
+A zero mean or insufficient observations yields NA. Recorded imputed
+entries are excluded using the original missingness mask. Objects marked
+as log2-transformed are rejected; externally transformed data must not be
+supplied. SD/mean on log2 intensities is not an abundance CV.
+Technical replicate CV reflects precision; biological replicate CV also
+includes biological variation. NPX and other log-scale assays are unsuitable.
+}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2"), A_1 = c(10, 20),
+                  A_2 = c(12, NA_real_))
+se <- create_se(dat, intensity_cols = 2:3)
+get_CVs(se, "base_condition")
 }

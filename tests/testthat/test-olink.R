@@ -7,51 +7,138 @@ npx <- OlinkAnalyze::npx_data1
 meta <- read.delim(extdata_path("manifest.tsv"), sep = "\t")
 out <- olink_all_output(npx)
 
-test_that("correctly make a prot_data object from Olink without LOD filtering", {
-  dat_pro <- create_se_from_olink(npx, meta, filter = T)
-  t <- ProtPipe2::get_sample_correlation(dat_pro)
-  tt <- ProtPipe2::plot_correlation_heatmap(dat_pro)
+test_that("Olink import retains all samples when QC filtering is disabled", {
+  
+  dat_pro <- create_se_from_olink(
+    npx, meta, filter = FALSE
+  )
+  
+  expected_samples <- make.names(
+    unique(as.character(npx$SampleID)),
+    unique = TRUE
+  )
+  
   expect_s4_class(dat_pro, "SummarizedExperiment")
-  cols = ncol(SummarizedExperiment::assay(dat_pro))
-  expect_equal(cols, 158)
-  rows = nrow(SummarizedExperiment::assay(dat_pro))
-  expect_equal(rows, 184)
+  
+  expect_equal(ncol(dat_pro), length(expected_samples))
+  expect_equal(nrow(dat_pro), 184L)
+  
+  expect_setequal(colnames(dat_pro), expected_samples)
+  
+  expect_identical(
+    colnames(dat_pro),
+    rownames(SummarizedExperiment::colData(dat_pro))
+  )
+  
+  expect_true(
+    "detected" %in% SummarizedExperiment::assayNames(dat_pro)
+  )
+  
+  expect_true(
+    ProtPipe2::has_step(dat_pro, "log2_transform")
+  )
+  
+  expect_false(
+    anyNA(SummarizedExperiment::assay(dat_pro))
+  )
+  
+  expect_true(methods::validObject(dat_pro))
+  
 })
 
-test_that("correctly make a prot_data object from Olink with LOD filtering", {
-  dat_pro <- create_se_from_olink(npx, meta, filter = TRUE)
+
+test_that("Olink import excludes QC-warning samples when filtering is enabled", {
+  
+  dat_pro <- create_se_from_olink(
+    npx, meta, filter = TRUE
+  )
+  
+  qc <- toupper(trimws(as.character(npx$QC_Warning)))
+  
+  excluded_samples <- unique(
+    as.character(npx$SampleID)[
+      is.na(qc) | qc != "PASS"
+    ]
+  )
+  
+  expected_samples <- make.names(
+    setdiff(
+      unique(as.character(npx$SampleID)),
+      excluded_samples
+    ),
+    unique = TRUE
+  )
+  
   expect_s4_class(dat_pro, "SummarizedExperiment")
-  cols = ncol(SummarizedExperiment::assay(dat_pro))
-  expect_equal(cols, 158)
-  rows = nrow(SummarizedExperiment::assay(dat_pro))
-  expect_equal(rows, 184)
+  
+  expect_equal(ncol(dat_pro), length(expected_samples))
+  expect_equal(nrow(dat_pro), 184L)
+  
+  expect_setequal(colnames(dat_pro), expected_samples)
+  
+  expect_false(
+    any(make.names(excluded_samples) %in% colnames(dat_pro))
+  )
+  
+  expect_identical(
+    colnames(dat_pro),
+    rownames(SummarizedExperiment::colData(dat_pro))
+  )
+  
+  expect_true(
+    "detected" %in% SummarizedExperiment::assayNames(dat_pro)
+  )
+  
+  expect_true(methods::validObject(dat_pro))
+  
+  # QC filtering must not modify retained NPX values
+  unfiltered <- create_se_from_olink(
+    npx, meta, filter = FALSE
+  )
+  
+  # Match protein features using OlinkID
+  filtered_ids <- as.character(
+    SummarizedExperiment::rowData(dat_pro)$OlinkID
+  )
+  
+  unfiltered_ids <- as.character(
+    SummarizedExperiment::rowData(unfiltered)$OlinkID
+  )
+  
+  # Verify protein identifiers are valid and unique
+  expect_length(filtered_ids, nrow(dat_pro))
+  expect_length(unfiltered_ids, nrow(unfiltered))
+  
+  expect_false(anyNA(filtered_ids))
+  expect_false(anyNA(unfiltered_ids))
+  
+  expect_equal(anyDuplicated(filtered_ids), 0L)
+  expect_equal(anyDuplicated(unfiltered_ids), 0L)
+  
+  # Align proteins and samples
+  row_idx <- match(filtered_ids, unfiltered_ids)
+  
+  col_idx <- match(
+    colnames(dat_pro),
+    colnames(unfiltered)
+  )
+  
+  expect_false(anyNA(row_idx))
+  expect_false(anyNA(col_idx))
+  
+  # Compare retained NPX values
+  expect_equal(
+    unname(SummarizedExperiment::assay(dat_pro)),
+    unname(
+      SummarizedExperiment::assay(unfiltered)[
+        row_idx,
+        col_idx,
+        drop = FALSE
+      ]
+    )
+  )
+  
 })
-
-sampleIDs <- unique(npx$SampleID)
-num_samples <- length(sampleIDs)
-set.seed(42)
-batches <- sample(c("Batch1", "Batch2", "Batch3"), num_samples, replace = TRUE)
-ages <- sample(25:70, num_samples, replace = TRUE)
-conditions <- sample(c("Control", "TreatmentA", "TreatmentB"), num_samples, replace = TRUE)
-
-example_df <- data.frame(
-  SampleID = sampleIDs,
-  Batch = batches,
-  Age = ages,
-  Condition = conditions
-)
-
-output_filename <- tempfile(fileext = ".tsv")
-write.table(
-  example_df,
-  file = output_filename,
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
-)
-
-# Print a confirmation message
-cat(paste0("\nData frame successfully saved to '", output_filename, "'\n"))
 
 test_that("Olink NPX is not log2 transformed again by downstream analysis", {
   dat_pro <- create_se_from_olink(npx, meta, filter = FALSE)

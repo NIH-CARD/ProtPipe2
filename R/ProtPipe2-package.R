@@ -1,7 +1,9 @@
-#' ProtPipe2: proteomics analysis tool
+#' ProtPipe2: Multiplatform Downstream Proteomics Analysis
 #'
-#' Reproducible workflows for downstream proteomics analysis. All exported
-#' functions accept and return \code{SummarizedExperiment} objects.
+#' Reproducible workflows for downstream analysis of processed mass-spectrometry,
+#' Olink NPX, and SomaScan ADAT proteomics data. All exported analysis functions
+#' use \code{SummarizedExperiment} objects, retaining platform-aware detection
+#' information and the ordered processing history.
 #'
 #' @section Imported accessors:
 #' Package code calls the \code{SummarizedExperiment} accessors unqualified, so

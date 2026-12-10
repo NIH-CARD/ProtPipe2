@@ -21,3 +21,8 @@ Scans an object's processing history to determine if a step with a specific
 name has already been performed. This is useful for preventing redundant
 operations or for enforcing a required order of preprocessing steps.
 }
+\examples{
+dat <- data.frame(Protein = "P1", A_1 = 10, A_2 = 12)
+se <- create_se(dat, intensity_cols = 2:3)
+has_step(log2_transform(se), "log2_transform")
+}

@@ -16,14 +16,4 @@ protpipe_require_packages <- function(packages, feature = "This feature") {
   )
 }
 
-protpipe_require_app_packages <- function() {
-  protpipe_require_packages(
-    c(
-      "shiny",
-      "shinyjs",
-      "bslib",
-      "markdown"
-    ),
-    feature = "The ProtPipe Shiny app"
-  )
-}
+

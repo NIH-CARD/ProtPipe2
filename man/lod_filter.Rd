@@ -27,3 +27,11 @@ against a specific Limit of Detection (LOD). The LOD values can be sourced
 either from a metadata column (rowData) or a specific reference sample
 (e.g., a Buffer column in the assay).
 }
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+SummarizedExperiment::rowData(se)$Buffer <- c(11, 19, 32)
+lod_filter(se)
+}

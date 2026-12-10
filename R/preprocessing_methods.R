@@ -33,6 +33,14 @@ add_processing_step <- function(object, log_entry) {
 #'
 #' @return Invisibly returns the file path to the Markdown report.
 #' @export
+#' @examples
+#' dat <- data.frame(Protein = c("P1", "P2", "P3"),
+#'                   A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+#'                   B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+#' se <- create_se(dat, intensity_cols = 2:5)
+#' path <- tempfile(fileext = ".md")
+#' generate_preprocessing_report(se, output_file = path)
+#' unlink(path)
 generate_preprocessing_report <- function(object, output_file = "preprocessing_report.md") {
   if (!"SummarizedExperiment" %in% class(object)) {
     stop("Input must be a SummarizedExperiment object.")
@@ -124,12 +132,14 @@ setMethod("lod_filter", signature(se = "SummarizedExperiment"),
               source_found <- "assay"
             }
             else {
-              stop(paste("Could not find", lod_col, "in rowData or assay columns of the SummarizedExperiment."))
+              stop("Could not find ", lod_col,
+                   " in rowData or assay columns of the SummarizedExperiment.")
             }
 
             # Check if lod_values is numeric
             if (!is.numeric(lod_values)) {
-              stop(paste("The values in", lod_col, "are not numeric and cannot be used for filtering."))
+              stop("The values in ", lod_col,
+                   " are not numeric and cannot be used for filtering.")
             }
 
             # 4. Apply Filter to all assays
@@ -155,11 +165,14 @@ setMethod("lod_filter", signature(se = "SummarizedExperiment"),
           }
 )
 
-#' @rdname apply_min_intenisty
+#' @rdname apply_min_intensity
 #' @export
-setMethod("apply_min_intenisty", signature(object = "SummarizedExperiment"),
+setMethod("apply_min_intensity", signature(object = "SummarizedExperiment"),
           function(object, lod) {
 
+            if (!is.numeric(lod) || length(lod) != 1L || !is.finite(lod)) {
+              stop("lod must be a finite numeric scalar.", call. = FALSE)
+            }
             mat <- assay(object)
             num_low <- sum(mat < lod, na.rm = TRUE)
             mat[mat < lod] <- NA
@@ -167,7 +180,7 @@ setMethod("apply_min_intenisty", signature(object = "SummarizedExperiment"),
 
             # Log the Operation ---
             log_entry <- list(
-              name = "apply_min_intenisty",
+              name = "apply_min_intensity",
               parameters = list(LOD = lod),
               details = paste(num_low, "proteins removed.")
             )
@@ -177,16 +190,57 @@ setMethod("apply_min_intenisty", signature(object = "SummarizedExperiment"),
           }
 )
 
+#' Exclude Selected Samples
+#'
+#' Removes explicitly selected samples while preserving all remaining assays
+#' and metadata. The exclusion is recorded in the processing log.
+#'
+#' @param object A `SummarizedExperiment` object.
+#' @param samples Character vector of sample names to exclude.
+#'
+#' @return A `SummarizedExperiment` without the selected samples.
+#' @export
+#' @examples
+#' dat <- data.frame(Protein = c("P1", "P2", "P3"),
+#'                   A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+#'                   B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+#' se <- create_se(dat, intensity_cols = 2:5)
+#' exclude_samples(se, samples = "A_1")
+exclude_samples <- function(object, samples) {
+  if (!methods::is(object, "SummarizedExperiment")) {
+    stop("'object' must be a SummarizedExperiment.", call. = FALSE)
+  }
+  if (is.null(samples) || !length(samples)) return(object)
+  if (!is.character(samples) || anyNA(samples)) {
+    stop("'samples' must be a character vector without missing values.", call. = FALSE)
+  }
+  samples <- unique(samples)
+  unknown <- setdiff(samples, colnames(object))
+  if (length(unknown)) {
+    stop("Unknown sample(s): ", paste(unknown, collapse = ", "), call. = FALSE)
+  }
+  if (length(samples) >= ncol(object)) {
+    stop("At least one sample must remain after exclusion.", call. = FALSE)
+  }
+
+  filtered <- object[, !colnames(object) %in% samples, drop = FALSE]
+  add_processing_step(filtered, list(
+    name = "exclude_samples",
+    parameters = list(samples = samples),
+    details = paste(length(samples), "user-selected sample(s) removed.")
+  ))
+}
+
 ### outlier removal #################################################################
 
 #' @rdname filter_proteins_by_percent
 #' @export
 setMethod("filter_proteins_by_percent",
           signature(object = "SummarizedExperiment", percent = "numeric"),
-          function(object, percent) {
+          function(object, percent, condition_name = NULL, mode = "global") {
 
             # --- 1. Input Validation ---
-            if (length(percent) != 1 || !is.numeric(percent) || percent < 0 || percent > 100) {
+            if (length(percent) != 1 || !is.numeric(percent) || !is.finite(percent) || percent < 0 || percent > 100) {
               stop("'percent' must be a single numeric value between 0 and 100.", call. = FALSE)
             }
 
@@ -198,24 +252,40 @@ setMethod("filter_proteins_by_percent",
 
             # --- 2. Core Filtering Logic ---
             num_samples <- ncol(assay(object))
+            if (num_samples == 0L) stop("No samples to filter.", call. = FALSE)
 
-            # Calculate the absolute number of samples required, taking the ceiling
-            min_samples_required <- ceiling((percent / 100) * num_samples)
-
-            message(paste0("Filtering to keep proteins with valid values in at least ", percent,
-                           "% of samples (", min_samples_required, " out of ", num_samples, " samples)."))
-
-            # Calculate the number of non-NA values for each row
-            valid_counts <- rowSums(!is.na(assay(object)))
-
-            # Create a logical vector indicating which proteins to keep
-            proteins_to_keep <- valid_counts >= min_samples_required
+            if (!is.character(mode) || length(mode) != 1L || is.na(mode) ||
+                !mode %in% c("global", "any", "all")) {
+              stop("mode must be global, any, or all.", call. = FALSE)
+            }
+            valid <- is.finite(assay(object))
+            if (mode == "global") {
+              if (!is.null(condition_name)) stop("Use mode any or all with condition_name.", call. = FALSE)
+              proteins_to_keep <- rowSums(valid) >= ceiling(percent / 100 * num_samples)
+            } else {
+              if (!is.character(condition_name) || length(condition_name) != 1L ||
+                  is.na(condition_name) || !condition_name %in% names(colData(object))) {
+                stop("condition_name must identify a colData column.", call. = FALSE)
+              }
+              groups <- as.character(colData(object)[[condition_name]])
+              if (anyNA(groups) || any(!nzchar(trimws(groups)))) {
+                stop("Condition contains missing or empty values.", call. = FALSE)
+              }
+              indices <- split(seq_len(num_samples), groups)
+              meets <- lapply(indices, function(i) {
+                rowSums(valid[, i, drop = FALSE]) >= ceiling(percent / 100 * length(i))
+              })
+              proteins_to_keep <- Reduce(if (mode == "any") `|` else `&`, meets)
+            }
+            message("Filtering proteins: ", mode, " mode, ", percent, "% threshold.")
             num_removed <- initial_protein_count - sum(proteins_to_keep)
 
             if (num_removed == 0) {
-              message(paste0("All ", initial_protein_count, " proteins met the criterion. No proteins were removed."))
+              message("All ", initial_protein_count,
+                      " proteins met the criterion. No proteins were removed.")
             } else {
-              message(paste0(num_removed, " out of ", initial_protein_count, " proteins were removed."))
+              message(num_removed, " out of ", initial_protein_count,
+                      " proteins were removed.")
             }
 
             # --- 3. Subset the data and metadata slots ---
@@ -224,7 +294,7 @@ setMethod("filter_proteins_by_percent",
             # --- 4. Log the Operation ---
             log_entry <- list(
               name = "filter_proteins_by_percent",
-              parameters = list(percent_threshold = percent),
+              parameters = list(percent_threshold = percent, mode = mode, condition_name = condition_name),
               details = paste(num_removed, "proteins removed.")
             )
 
@@ -249,7 +319,7 @@ setMethod("filter_unique_proteins",
     stop("The rowData slot is empty, there is no way to find duplicates")
   }
   if (!(col %in% names(rowData(object)))) {
-    stop(paste0("'", col, "' is not a valid column in the 'rowData' slot."))
+    stop("'", col, "' is not a valid column in the 'rowData' slot.")
   }
 
   if (is.null(col)) {
@@ -264,8 +334,8 @@ setMethod("filter_unique_proteins",
   # This avoids modifying the original object until the final step
   temp_rd <- rowData(object)
   temp_rd$missing_value <- missing_values
-  temp_rd$median_intensity <- median_intensities
-  temp_rd$original_index <- 1:nrow(temp_rd) # Keep track of original position
+  temp_rd$median_intensity <- replace(median_intensities, is.na(median_intensities), -Inf)
+  temp_rd$original_index <- seq_len(nrow(temp_rd)) # Keep track of original position
 
   # --- 3. Determine Indices of Rows to Keep ---
   # Use dplyr on the rowData to perform the filtering logic
@@ -297,15 +367,19 @@ setMethod("filter_unique_proteins",
 #' @rdname filter_outlier_samples
 #' @export
 setMethod("filter_outlier_samples",
-          signature(object = "SummarizedExperiment", sds = "numeric"),
+          signature(object = "SummarizedExperiment"),
           function(object, sds = 3){
-            N_values <- colSums(!is.na(assay(object)))
+            if (!is.numeric(sds) || length(sds) != 1L || !is.finite(sds) || sds < 0) {
+              stop("sds must be a finite non-negative scalar.", call. = FALSE)
+            }
+            if (ncol(object) == 0L) stop("No samples to filter.", call. = FALSE)
+            N_values <- colSums(is.finite(assay(object)))
             pgcounts <- data.frame(Sample = names(N_values), N = N_values)
 
             dat <- assay(object)
             cond <- colData(object)
 
-            stdev <- sd(pgcounts[,'N'])
+            stdev <- if (length(N_values) == 1L) 0 else sd(pgcounts[,'N'])
             mean_count <- mean(pgcounts[,'N'])
             min_protein_groups <- floor(mean_count - (sds * stdev))
             max_protein_groups <- ceiling(mean_count + (sds * stdev))
@@ -322,6 +396,7 @@ setMethod("filter_outlier_samples",
             }
 
             outliers <- c(low_count_samples, high_count_samples)
+            if (length(outliers) >= ncol(object)) stop("At least one sample must remain.", call. = FALSE)
             if (length(outliers) >0){
               object <- object[, !(colnames(dat) %in% outliers)]
             }
@@ -349,7 +424,7 @@ setMethod("filter_overlap",
               stop("'condition_name' must be a single character string.")
             }
             if (!(condition_name %in% names(colData(object)))) {
-              stop(paste0("'", condition_name, "' is not a valid column in the 'condition' slot."))
+              stop("'", condition_name, "' is not a valid column in the 'condition' slot.")
             }
 
             cat("Starting overlap analysis for condition: '", condition_name, "'\n", sep = "")
@@ -360,6 +435,10 @@ setMethod("filter_overlap",
             original_prots <- nrow(object)
 
             # Get the unique groups from the specified condition column
+            if (anyNA(cond_df[[condition_name]]) ||
+                any(!nzchar(trimws(as.character(cond_df[[condition_name]]))))) {
+              stop("Condition contains missing or empty values.", call. = FALSE)
+            }
             groups <- unique(cond_df[[condition_name]])
 
             # A list to store the names of present proteins for each group
@@ -374,9 +453,8 @@ setMethod("filter_overlap",
               # Use drop=FALSE to ensure it remains a data.frame even with one sample
               data_subset <- data_df[, samples_in_group, drop = FALSE]
 
-              # A protein is "present" if it has no NA values across all samples in this group
-              # This is a strict definition of presence.
-              is_present <- rowSums(!is.na(data_subset)) > 0
+              # Presence requires at least one finite measurement in each group.
+              is_present <- rowSums(is.finite(data_subset)) > 0
 
               # # Get the names of the proteins that are present
               # present_protein_names <- rownames(data_subset)[is_present]
@@ -425,7 +503,11 @@ setMethod("z_score",
           signature(object = "SummarizedExperiment"),
           function(object) {
   # Transpose, scale columns (which are now proteins), and transpose back
-  assay(object) <- t(base::scale(t(assay(object))))
+  values <- assay(object)
+  if (any(is.infinite(values))) stop("Infinite intensities are not supported.", call. = FALSE)
+  scaled <- t(base::scale(t(values)))
+  scaled[is.nan(scaled)] <- NA_real_
+  assay(object) <- scaled
   log_entry <- list(
     name = "z_score"
   )
@@ -438,6 +520,15 @@ setMethod("z_score",
 
 # normalization methods
 
+validate_normalization_centers <- function(object, centers) {
+  if (!length(centers) || any(!is.finite(centers)) || any(is.infinite(assay(object)))) {
+    stop("Normalization requires finite sample centers and no infinite intensities.", call. = FALSE)
+  }
+  if (!has_step(object, "log2_transform") && any(centers <= 0)) {
+    stop("Linear-scale normalization requires positive sample centers.", call. = FALSE)
+  }
+}
+
 
 #' @rdname median_normalize
 #' @export
@@ -445,12 +536,23 @@ setMethod("median_normalize",
           signature(object = "SummarizedExperiment"),
           function(object) {
   medians <- apply(assay(object), 2, median, na.rm = TRUE) # per-sample medians
+  validate_normalization_centers(object, medians)
   global_median <- median(medians, na.rm = TRUE)
-  assay(object) <- sweep(assay(object), 2, medians, function(x, m) x * (global_median / m))
+  if (has_step(object, "log2_transform")) {
+    assay(object) <- sweep(
+      assay(object), 2, medians, function(x, m) x - m + global_median
+    )
+    scale_note <- "additive centering on log2 scale"
+  } else {
+    assay(object) <- sweep(
+      assay(object), 2, medians, function(x, m) x * (global_median / m)
+    )
+    scale_note <- "multiplicative scaling on linear scale"
+  }
 
   log_entry <- list(
     name = "median_normalize",
-    details = paste("global median: ", global_median)
+    details = paste("global median:", global_median, "-", scale_note)
   )
 
   object <- add_processing_step(object, log_entry)
@@ -466,11 +568,22 @@ setMethod("mean_normalize",
           signature(object = "SummarizedExperiment"),
           function(object) {
   means <- apply(assay(object), 2, mean, na.rm = TRUE)  # per-sample means
+  validate_normalization_centers(object, means)
   global_mean <- mean(means, na.rm = TRUE)            # global mean
-  assay(object) <- sweep(assay(object), 2, means, function(x, m) x * (global_mean / m))
+  if (has_step(object, "log2_transform")) {
+    assay(object) <- sweep(
+      assay(object), 2, means, function(x, m) x - m + global_mean
+    )
+    scale_note <- "additive centering on log2 scale"
+  } else {
+    assay(object) <- sweep(
+      assay(object), 2, means, function(x, m) x * (global_mean / m)
+    )
+    scale_note <- "multiplicative scaling on linear scale"
+  }
   log_entry <- list(
     name = "mean_normalize",
-    details = paste("global mean: ", global_mean)
+    details = paste("global mean:", global_mean, "-", scale_note)
   )
 
   object <- add_processing_step(object, log_entry)
@@ -483,23 +596,122 @@ setMethod("mean_normalize",
 
 #' @rdname log2_transform
 #' @export
-setMethod("log2_transform",
-          signature(object = "SummarizedExperiment"),
-          function(object) {
-  assay(object) <- log2(assay(object) +1)
-
-  log_entry <- list(
-    name = "log2_transform"
-  )
-
-  object <- add_processing_step(object, log_entry)
-
-  # --- 5. Return the modified object ---
-  return(object)
-})
+setMethod(
+  "log2_transform",
+  signature(object = "SummarizedExperiment"),
+  function(object) {
+    
+    # Prevent repeated log2 transformation
+    if (has_step(object, "log2_transform")) {
+      message(
+        "The assay is already on the log2 scale. ",
+        "No transformation applied."
+      )
+      return(object)
+    }
+    
+    values <- assay(object)
+    
+    # Validate the input scale
+    if (!is.numeric(values)) {
+      stop(
+        "Log2 transformation requires numeric intensities.",
+        call. = FALSE
+      )
+    }
+    
+    if (any(is.infinite(values))) {
+      stop(
+        "Log2 transformation does not support infinite intensities.",
+        call. = FALSE
+      )
+    }
+    
+    if (any(values < 0, na.rm = TRUE)) {
+      stop(
+        "Log2 transformation requires non-negative intensities on the linear scale.",
+        call. = FALSE
+      )
+    }
+    
+    # Preserve the existing transformation formula
+    assay(object) <- log2(values + 1)
+    
+    log_entry <- list(
+      name = "log2_transform"
+    )
+    
+    object <- add_processing_step(
+      object,
+      log_entry
+    )
+    
+    return(object)
+  }
+)
 
 
 ### Imputation #################################################################
+
+validate_imputation_object <- function(object) {
+  if (!methods::is(object, "SummarizedExperiment")) {
+    stop("'object' must be a SummarizedExperiment.", call. = FALSE)
+  }
+  m <- SummarizedExperiment::assay(object)
+  if (!is.numeric(m)) {
+    stop("The primary assay must be numeric for imputation.", call. = FALSE)
+  }
+  if (!nrow(m) || !ncol(m) || any(is.infinite(m))) {
+    stop("Imputation requires a nonempty assay without infinite values.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+validate_seed <- function(seed) {
+  if (length(seed) != 1 || !is.numeric(seed) || is.na(seed) ||
+      !is.finite(seed) || seed < 0 || seed > .Machine$integer.max || seed != floor(seed)) {
+    stop("'seed' must be one finite, non-negative integer.", call. = FALSE)
+  }
+  as.integer(seed)
+}
+
+with_protpipe_seed <- function(seed, code) {
+  seed <- validate_seed(seed)
+  withr::with_seed(seed, code)
+}
+
+# Preserve missingness at first imputation; aligned through SE subsetting.
+record_imputation_mask <- function(object) {
+  a <- SummarizedExperiment::assays(object)
+  if (!"protpipe_missing_mask" %in% names(a)) {
+    a[["protpipe_missing_mask"]] <- is.na(SummarizedExperiment::assay(object))
+    SummarizedExperiment::assays(object) <- a
+  } else if (!is.logical(a[["protpipe_missing_mask"]]) || anyNA(a[["protpipe_missing_mask"]])) {
+    stop("Invalid reserved protpipe_missing_mask assay.", call. = FALSE)
+  }
+  object
+}
+
+impute_by_feature <- function(object, summary_function, step_name) {
+  validate_imputation_object(object)
+    object <- record_imputation_mask(object)
+  m <- as.matrix(SummarizedExperiment::assay(object))
+  total_missing <- sum(is.na(m))
+  values <- apply(m, 1, function(x) {
+    observed <- x[!is.na(x)]
+    if (!length(observed)) NA_real_ else summary_function(observed)
+  })
+  missing_index <- which(is.na(m), arr.ind = TRUE)
+  if (nrow(missing_index)) {
+    m[missing_index] <- values[missing_index[, "row"]]
+  }
+  SummarizedExperiment::assay(object) <- m
+  add_processing_step(object, list(
+    name = step_name,
+    parameters = list(replacement = sub("^impute_", "feature_", step_name)),
+    details = paste(total_missing - sum(is.na(SummarizedExperiment::assay(object))), "values imputed; observed values were preserved.")
+  ))
+}
 
 
 #' @rdname impute
@@ -508,9 +720,10 @@ setMethod(
   "impute",
   signature(object = "SummarizedExperiment", value = "numeric"),
   function(object, value) {
-    stopifnot(length(value) == 1, is.numeric(value))
+    validate_imputation_object(object)
+    object <- record_imputation_mask(object)
+    stopifnot(length(value) == 1, is.numeric(value), is.finite(value))
     m <- assay(object)
-    m[m < 0] <- NA
 
     # NA *and* NaN are TRUE for is.na()
     total_missing <- sum(is.na(m))
@@ -527,7 +740,7 @@ setMethod(
     log_entry <- list(
       name = "impute",
       parameters = list(fixed_value = value),
-      details = paste(total_missing, "values imputed.")
+      details = paste(total_missing - sum(is.na(m)), "values imputed;", sum(is.na(m)), "remain missing.")
     )
     object <- add_processing_step(object, log_entry)
 
@@ -545,10 +758,11 @@ setMethod(
 setMethod(
   "impute_min","SummarizedExperiment",
   function(object, alpha = 1) {
-    stopifnot(length(alpha) == 1, is.numeric(alpha))
+    validate_imputation_object(object)
+    object <- record_imputation_mask(object)
+    stopifnot(length(alpha) == 1, is.numeric(alpha), is.finite(alpha), alpha >= 0)
 
     m <- assay(object)
-    m[m < 0] <- NA
 
     # total NA/NaN count (is.na() treats NaN as TRUE)
     total_missing <- sum(is.na(m))
@@ -569,7 +783,7 @@ setMethod(
     # Scale by alpha; rows that were all-NA have +Inf — don't impute those
     impute_vals <- alpha * row_mins
     bad_rows <- !is.finite(impute_vals)  # Inf (all-NA rows) or NA
-    if (any(bad_rows)) impute_vals[bad_rows] <- 0
+    if (any(bad_rows)) impute_vals[bad_rows] <- NA_real_
 
     # Replace NA/NaN per row without changing dimnames
     miss_idx <- which(is.na(m), arr.ind = TRUE)
@@ -582,7 +796,7 @@ setMethod(
     log_entry <- list(
       name = "impute_min",
       parameters = list(alpha = alpha),
-      details = paste(total_missing, "values imputed.")
+      details = paste(total_missing - sum(is.na(m)), "values imputed;", sum(is.na(m)), "remain missing.")
     )
     object <- add_processing_step(object, log_entry)
 
@@ -594,47 +808,196 @@ setMethod(
 #' @export
 setMethod(
   "impute_left_dist","SummarizedExperiment",
-  function(object, shift = 1.8, scale = 0.3) {
+  function(object, shift = 1.8, scale = 0.3, seed = 666, method = "sample") {
+    method <- match.arg(method, c("sample", "protein"))
+    validate_imputation_object(object)
+    object <- record_imputation_mask(object)
     stopifnot(length(shift) == 1, length(scale) == 1,
-              is.numeric(shift), is.numeric(scale))
+              is.numeric(shift), is.numeric(scale), is.finite(shift), is.finite(scale))
+    if (shift < 0 || scale < 0) {
+      stop("'shift' and 'scale' must be non-negative.", call. = FALSE)
+    }
+    seed <- validate_seed(seed)
 
+    if (!has_step(object, "log2_transform")) {
+      message("No log2 scale recorded; assuming linear intensities and ",
+              "applying log2(x + 1) before left-shift imputation. ",
+              "Already log2-transformed inputs must be marked as such.")
+      object <- log2_transform(object)
+    }
     m <- assay(object)
-    m[m < 0] <- NA
     total_missing <- sum(is.na(m))  # counts NA and NaN
 
-    # Row-wise imputation without changing dimnames/class of 'm'
-    for (i in seq_len(nrow(m))) {
-      x <- m[i, ]
-      miss <- is.na(x)
-      n_missing <- sum(miss)
-      if (n_missing == 0) next
-
-      mu <- mean(x, na.rm = TRUE)
-      sigma <- stats::sd(x, na.rm = TRUE)
-
-      if (!is.finite(mu) || !is.finite(sigma)) {
-        # All-NA (or degenerate) row: fill with 0
-        imp <- rep(0, n_missing)
+    # Fit each distribution only to the original observed values.
+    eligible <- rowSums(!is.na(m)) > 0L
+    m <- with_protpipe_seed(seed, {
+      if (method == "protein") {
+        for (i in seq_len(nrow(m))) {
+          x <- m[i, ]; miss <- is.na(x)
+          if (!any(miss) || sum(!miss) < 2L) next
+          imp <- stats::rnorm(sum(miss), mean(x, na.rm = TRUE) - shift * stats::sd(x, na.rm = TRUE),
+                              stats::sd(x, na.rm = TRUE) * scale)
+          m[i, miss] <- imp
+        }
       } else {
-        # Left-shifted normal; clip at 0
-        imp <- pmax(stats::rnorm(n_missing, mean = mu - shift * sigma,
-                                 sd = sigma * scale), 0)
+        for (j in seq_len(ncol(m))) {
+          x <- m[, j]; miss <- is.na(x) & eligible
+          obs <- x[!is.na(x)]
+          if (!any(miss) || length(obs) < 2L || stats::sd(obs) == 0) next
+          m[miss, j] <- stats::rnorm(sum(miss), mean(obs) - shift * stats::sd(obs),
+                                    scale * stats::sd(obs))
+        }
       }
-      m[i, miss] <- imp
-    }
+      m
+    })
 
     assay(object) <- m
 
     log_entry <- list(
       name = "impute_left_dist",
-      parameters = list(shift = shift, scale = scale),
-      details = paste(total_missing, "values imputed.")
+      parameters = list(shift = shift, scale = scale, seed = seed, method = method),
+      details = paste(total_missing - sum(is.na(m)), "values imputed;", sum(is.na(m)), "remain missing.")
     )
     object <- add_processing_step(object, log_entry)
 
     object
   }
 )
+
+#' Impute Missing Values with Feature Summaries
+#'
+#' Replaces genuinely missing values with the mean or median of the observed
+#' values for the same protein or feature. Observed values, including valid
+#' negative values on log2 scales, are preserved. All-missing features remain NA. Mean and median imputation can attenuate condition-specific differences.
+#'
+#' @param object A `SummarizedExperiment` with a numeric primary assay.
+#' @return A `SummarizedExperiment` with missing values imputed.
+#' @export
+#' @examples
+#' dat <- data.frame(Protein = c("P1", "P2", "P3"),
+#'                   A_1 = c(10, 20, 35), A_2 = c(12, NA_real_, 30),
+#'                   B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+#' se <- create_se(dat, intensity_cols = 2:5)
+#' impute_mean(se)
+#' impute_median(se)
+impute_mean <- function(object) {
+  impute_by_feature(object, base::mean, "impute_mean")
+}
+
+#' @rdname impute_mean
+#' @export
+impute_median <- function(object) {
+  impute_by_feature(object, stats::median, "impute_median")
+}
+
+#' Impute Missing Values with K Nearest Neighbors
+#'
+#' Uses `impute::impute.knn()` to estimate genuinely missing values from similar
+#' feature profiles. The input assay is arranged as features by samples.
+#'
+#' @param object A `SummarizedExperiment` with a numeric primary assay.
+#' @param k Number of neighboring feature profiles. Defaults to 10.
+#' @param rowmax Maximum proportion of missing values allowed in a feature.
+#' @param colmax Maximum proportion of missing values allowed in a sample.
+#' @param maxp Maximum number of features in a recursive block.
+#' @param seed Random seed recorded in the processing history. Defaults to 666.
+#' @return A `SummarizedExperiment` with missing values imputed.
+#' @export
+#' @examples
+#' if (requireNamespace("impute", quietly = TRUE)) {
+#'   m <- matrix(as.numeric(seq_len(60)), nrow = 10)
+#'   m[cbind(seq_len(3), seq_len(3))] <- NA_real_
+#'   dat <- data.frame(Protein = paste0("P", seq_len(nrow(m))), m)
+#'   names(dat)[-1] <- paste0("S", seq_len(ncol(m)))
+#'   se <- create_se(dat, intensity_cols = seq.int(2, 7))
+#'   impute_knn(se, k = 3, rowmax = 1, colmax = 1, seed = 17)
+#' }
+impute_knn <- function(object, k = 10, rowmax = 0.5, colmax = 0.8,
+                       maxp = 1500, seed = 666) {
+  validate_imputation_object(object)
+    object <- record_imputation_mask(object)
+  protpipe_require_packages("impute", feature = "impute_knn()")
+  if (length(k) != 1 || !is.numeric(k) || !is.finite(k) || k < 1 || k != floor(k) || k > .Machine$integer.max) {
+    stop("'k' must be one positive integer.", call. = FALSE)
+  }
+  for (item in list(rowmax = rowmax, colmax = colmax)) {
+    if (length(item) != 1 || !is.numeric(item) || is.na(item) || item <= 0 || item > 1) {
+      stop("'rowmax' and 'colmax' must be numbers in (0, 1].", call. = FALSE)
+    }
+  }
+  if (length(maxp) != 1 || !is.numeric(maxp) || !is.finite(maxp) || maxp < 1 || maxp != floor(maxp) || maxp > .Machine$integer.max) {
+    stop("'maxp' must be one positive integer.", call. = FALSE)
+  }
+  seed <- validate_seed(seed)
+  m <- as.matrix(SummarizedExperiment::assay(object))
+  total_missing <- sum(is.na(m))
+  if (any(rowSums(!is.na(m)) == 0L) || any(colSums(!is.na(m)) == 0L)) {
+    stop("Remove entirely missing features or samples before this imputation method.", call. = FALSE)
+  }
+  result <- with_protpipe_seed(seed, impute::impute.knn(
+    m, k = as.integer(k), rowmax = rowmax, colmax = colmax,
+    maxp = as.integer(maxp), rng.seed = seed
+  )$data)
+  SummarizedExperiment::assay(object) <- result
+  add_processing_step(object, list(
+    name = "impute_knn",
+    parameters = list(k = as.integer(k), rowmax = rowmax, colmax = colmax,
+                      maxp = as.integer(maxp), seed = seed),
+    details = paste(total_missing - sum(is.na(SummarizedExperiment::assay(object))), "values imputed; observed values were preserved.")
+  ))
+}
+
+#' Impute Missing Values with Random Forests
+#'
+#' Uses `missForest::missForest()` on the sample-by-feature transpose of the
+#' assay. This method can be computationally intensive for large matrices.
+#'
+#' @param object A `SummarizedExperiment` with a numeric primary assay.
+#' @param ntree Number of trees per forest. Defaults to 100.
+#' @param maxiter Maximum number of imputation iterations. Defaults to 10.
+#' @param seed Random seed recorded in the processing history. Defaults to 666.
+#' @return A `SummarizedExperiment` with missing values imputed.
+#' @export
+#' @examples
+#' if (requireNamespace("missForest", quietly = TRUE)) {
+#'   m <- matrix(as.numeric(seq_len(60)), nrow = 10)
+#'   m[cbind(seq_len(3), seq_len(3))] <- NA_real_
+#'   dat <- data.frame(Protein = paste0("P", seq_len(nrow(m))), m)
+#'   names(dat)[-1] <- paste0("S", seq_len(ncol(m)))
+#'   se <- create_se(dat, intensity_cols = seq.int(2, 7))
+#'   impute_random_forest(se, ntree = 5, maxiter = 2, seed = 17)
+#' }
+impute_random_forest <- function(object, ntree = 100, maxiter = 10, seed = 666) {
+  validate_imputation_object(object)
+    object <- record_imputation_mask(object)
+  protpipe_require_packages("missForest", feature = "impute_random_forest()")
+  if (length(ntree) != 1 || !is.numeric(ntree) || !is.finite(ntree) || ntree < 1 || ntree != floor(ntree) || ntree > .Machine$integer.max ||
+      length(maxiter) != 1 || !is.numeric(maxiter) || !is.finite(maxiter) || maxiter < 1 || maxiter != floor(maxiter) || maxiter > .Machine$integer.max) {
+    stop("'ntree' and 'maxiter' must be positive integers.", call. = FALSE)
+  }
+  seed <- validate_seed(seed)
+  m <- as.matrix(SummarizedExperiment::assay(object))
+  total_missing <- sum(is.na(m))
+  if (any(rowSums(!is.na(m)) == 0L) || any(colSums(!is.na(m)) == 0L)) {
+    stop("Remove entirely missing features or samples before this imputation method.", call. = FALSE)
+  }
+  imputed <- with_protpipe_seed(seed, {
+    missForest::missForest(
+      xmis = as.data.frame(t(m)),
+      ntree = as.integer(ntree),
+      maxiter = as.integer(maxiter),
+      verbose = FALSE
+    )$ximp
+  })
+  result <- t(as.matrix(imputed))
+  dimnames(result) <- dimnames(m)
+  SummarizedExperiment::assay(object) <- result
+  add_processing_step(object, list(
+    name = "impute_random_forest",
+    parameters = list(ntree = as.integer(ntree), maxiter = as.integer(maxiter), seed = seed),
+    details = paste(total_missing - sum(is.na(SummarizedExperiment::assay(object))), "values imputed; observed values were preserved.")
+  ))
+}
 
 ### Correction #################################################################
 
@@ -674,6 +1037,16 @@ setMethod("batch_correct",
               )
             }
 
+            if (any(!nzchar(trimws(as.character(batch_vector))))) {
+              stop("Batch assignments must not be blank.", call. = FALSE)
+            }
+            batch_vector <- factor(batch_vector)
+            if (nlevels(batch_vector) < 2L) {
+              stop("Batch correction requires at least two batches.", call. = FALSE)
+            }
+            if (any(is.infinite(assay_data)) || !nrow(assay_data)) {
+              stop("Batch correction requires a nonempty assay without infinite values.", call. = FALSE)
+            }
             # --- 2. Perform Batch Correction (using limma) ---
 
             # CASE 1: Biological variables WERE provided.
@@ -688,8 +1061,18 @@ setMethod("batch_correct",
 
               # Coerce to data.frame for model.matrix compatibility
               design_df <- as.data.frame(col_data)
-              formula_str <- paste("~", paste(bio_variables, collapse = " + "))
-              design_matrix <- model.matrix(as.formula(formula_str), data = design_df)
+              if (!length(bio_variables) || anyDuplicated(bio_variables) ||
+                  batch_variable %in% bio_variables ||
+                  anyNA(design_df[, bio_variables, drop = FALSE])) {
+                stop("Biological variables must be distinct, complete and exclude the batch variable.", call. = FALSE)
+              }
+              bio_df <- design_df[, bio_variables, drop = FALSE]
+              design_matrix <- stats::model.matrix(~ ., data = bio_df)
+              batch_design <- stats::model.matrix(~ batch_vector)[, -1L, drop = FALSE]
+              combined <- cbind(design_matrix, batch_design)
+              if (qr(combined)$rank < ncol(combined)) {
+                stop("Batch and biological variables are confounded or the design is rank deficient.", call. = FALSE)
+              }
 
               corrected_data <- limma::removeBatchEffect(
                 x = assay_data,
@@ -700,7 +1083,7 @@ setMethod("batch_correct",
               # CASE 2: Biological variables were NOT provided.
             } else {
               message("Starting batch correction...")
-              message("  - No biological variables provided; protecting the intercept.")
+              message("  - No biological variables provided; protecting the intercept. Biological confounding cannot be assessed.")
 
               corrected_data <- limma::removeBatchEffect(
                 x = assay_data,
@@ -710,7 +1093,8 @@ setMethod("batch_correct",
 
             # --- 3. Update and Return the Object ---
 
-            # Best practice: Store the corrected data in a NEW assay
+            # Replace the primary assay, preserving the existing API.
+            dimnames(corrected_data) <- dimnames(assay_data)
             assay(object) <- corrected_data
 
             # Log the operation

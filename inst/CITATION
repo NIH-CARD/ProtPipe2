@@ -1,0 +1,23 @@
+citHeader("To cite ProtPipe2 in publications, please use the bioRxiv preprint:")
+
+bibentry(
+  bibtype = "Article",
+  title = "ProtPipe2 Integrates Mass Spectrometry, Olink, and SomaScan Analysis in an R Package and Shiny Application",
+  author = c(
+    person("Jacob", "Epstein", email = "jacobepstein02@gmail.com"),
+    person("Cory", "Weller"),
+    person("Isabelle", "Kowal"),
+    person("Ying", "Hao"),
+    person("Cole", "Tindall"),
+    person("Benjamin", "Jin"),
+    person("Mark R.", "Cookson"),
+    person("Mike A.", "Nalls"),
+    person("Ziyi", "Li", email = "happyliziyi@gmail.com"),
+    person("Yue A.", "Qi")
+  ),
+  year = "2026",
+  journal = "bioRxiv",
+  volume = "2026.09.15.751860",
+  doi = "10.64898/2026.09.15.751860",
+  url = "https://www.biorxiv.org/content/10.64898/2026.09.15.751860v1"
+)

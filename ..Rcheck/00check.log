@@ -1,0 +1,28 @@
+* using log directory ‘/Users/liz36/Documents/Codex/Protpipe2/software/ProtPipe2/..Rcheck’
+* using R version 4.6.1 (2026-06-24)
+* using platform: aarch64-apple-darwin23
+* R was compiled by
+    Apple clang version 17.0.0 (clang-1700.3.19.1)
+    GNU Fortran (GCC) 14.2.0
+* running under: macOS Sequoia 15.8.1
+* using session charset: UTF-8
+* current time: 2026-10-09 01:34:39 UTC
+* using options ‘--no-manual --no-build-vignettes’
+* checking for file ‘./DESCRIPTION’ ... OK
+* this is package ‘ProtPipe2’ version ‘0.1.0’
+* package encoding: UTF-8
+* checking package namespace information ... OK
+* checking package dependencies ... ERROR
+Packages suggested but not available:
+  'testthat', 'umap', 'zip', 'OlinkAnalyze', 'DelayedMatrixStats',
+  'impute', 'missForest', 'org.Mm.eg.db', 'org.Rn.eg.db',
+  'org.Dm.eg.db', 'org.Ce.eg.db'
+
+The suggested packages are required for a complete check.
+Checking can be attempted without them by setting the environment
+variable _R_CHECK_FORCE_SUGGESTS_ to a false value.
+
+See section ‘The DESCRIPTION file’ in the ‘Writing R Extensions’
+manual.
+* DONE
+Status: 1 ERROR

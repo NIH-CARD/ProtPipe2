@@ -3,7 +3,7 @@
 \name{plot_pg_intensities}
 \alias{plot_pg_intensities}
 \alias{plot_pg_intensities,SummarizedExperiment-method}
-\title{Plot Boxplots of Sample Intensity Distributions}
+\title{Plot Sample-wise Protein Intensity Boxplots}
 \usage{
 plot_pg_intensities(object)
 
@@ -13,13 +13,15 @@ plot_pg_intensities(object)
 \item{object}{A \code{SummarizedExperiment} object.}
 }
 \value{
-A \code{ggplot} object showing a boxplot for each sample's
-log10-transformed intensity distribution.
+A \code{ggplot} object showing an intensity boxplot for each sample. Linear-scale
+assays are displayed on a log10 axis without changing the stored values;
+assays already marked as log2 are displayed on their existing scale.
 }
 \description{
-Generates boxplots to visualize and compare the distribution of protein
-intensities for each sample. This is a common quality control plot to check
-for normalization issues or identify potential outlier samples.
+Generates one boxplot per sample to compare protein-intensity distributions
+and medians. A dashed horizontal line marks the overall median intensity.
+This quality-control plot can reveal distribution shifts that may warrant
+normalization or investigation of outlier samples.
 }
 \examples{
 # Create sample data
@@ -31,7 +33,7 @@ raw_data <- data.frame(
 )
 se <- create_se(raw_data)
 
-# Generate the boxplot of intensities
+# Generate the sample intensity boxplots
 p <- plot_pg_intensities(se)
 if (interactive()) {
   print(p)

@@ -2,9 +2,7 @@
 % Please edit documentation in R/0-prot_data.R
 \name{create_se}
 \alias{create_se}
-\title{This function takes a data frame of proteomics data and its corresponding
-sample metadata to construct a SummarizedExperiment object. It handles
-detection of intensity columns, validation, and synchronization of metadata.}
+\title{Create a SummarizedExperiment from Proteomics Data}
 \usage{
 create_se(
   data,
@@ -34,6 +32,11 @@ A \code{SummarizedExperiment} object.
 This function takes a data frame of proteomics data and its corresponding
 sample metadata to construct a SummarizedExperiment object. It handles
 detection of intensity columns, validation, and synchronization of metadata.
+}
+\details{
+Sample identifiers are converted to unique, syntactically valid R
+names. Consequently, an identifier beginning with a number receives an
+\code{X} prefix (for example, \code{58} becomes \code{X58}).
 }
 \examples{
 # --- Sample Data ---

@@ -5,9 +5,9 @@
 \alias{plot_CVs,SummarizedExperiment-method}
 \title{Plot Coefficient of Variation (CV) Distributions}
 \usage{
-plot_CVs(object, condition, plot_type = "violin")
+plot_CVs(object, condition, plot_type = "violin", min_samples = 2)
 
-\S4method{plot_CVs}{SummarizedExperiment}(object, condition, plot_type = "violin")
+\S4method{plot_CVs}{SummarizedExperiment}(object, condition, plot_type = "violin", min_samples = 2)
 }
 \arguments{
 \item{object}{A \code{SummarizedExperiment} object.}
@@ -17,6 +17,9 @@ plot_CVs(object, condition, plot_type = "violin")
 
 \item{plot_type}{The type of plot to generate. Must be either \code{"violin"}
 (the default, which also includes a narrow boxplot) or \code{"jitter"}.}
+
+\item{min_samples}{The minimum number of replicates required within a group.
+Insufficient observations per protein yield NA and are not plotted. Defaults to 2.}
 }
 \value{
 A \code{ggplot} object.
@@ -25,4 +28,14 @@ A \code{ggplot} object.
 Generates a violin or jitter plot to visualize the distribution of protein
 CVs for each experimental condition. This plot is useful for comparing the
 reproducibility and technical variance across different sample groups.
+}
+\details{
+Uses the linear-scale CV definition in \code{\link[=get_CVs]{get_CVs()}}. If no valid
+CVs exist, returns an empty plot with an explanatory subtitle.
+}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2"), A_1 = c(10, 20),
+                  A_2 = c(12, 24))
+se <- create_se(dat, intensity_cols = 2:3)
+plot_CVs(se, "base_condition", plot_type = "jitter")
 }

@@ -2,12 +2,12 @@
 % Please edit documentation in R/AllGenerics.R, R/preprocessing_methods.R
 \name{filter_outlier_samples}
 \alias{filter_outlier_samples}
-\alias{filter_outlier_samples,SummarizedExperiment,numeric-method}
+\alias{filter_outlier_samples,SummarizedExperiment-method}
 \title{Filter Outlier Samples Based on Protein Counts}
 \usage{
 filter_outlier_samples(object, sds = 3)
 
-\S4method{filter_outlier_samples}{SummarizedExperiment,numeric}(object, sds = 3)
+\S4method{filter_outlier_samples}{SummarizedExperiment}(object, sds = 3)
 }
 \arguments{
 \item{object}{A \code{SummarizedExperiment} object.}
@@ -26,4 +26,11 @@ The method calculates the mean and standard deviation of protein counts across
 all samples. A sample is flagged as an outlier if its total protein count
 falls outside the range defined by a specified number of standard deviations
 (\code{sds}) from the mean.
+}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+filter_outlier_samples(se)
 }

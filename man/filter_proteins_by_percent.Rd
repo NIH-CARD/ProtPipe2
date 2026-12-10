@@ -5,15 +5,33 @@
 \alias{filter_proteins_by_percent,SummarizedExperiment,numeric-method}
 \title{Filter Proteins by Percentage of Valid Values}
 \usage{
-filter_proteins_by_percent(object, percent)
+filter_proteins_by_percent(
+  object,
+  percent,
+  condition_name = NULL,
+  mode = "global"
+)
 
-\S4method{filter_proteins_by_percent}{SummarizedExperiment,numeric}(object, percent)
+\S4method{filter_proteins_by_percent}{SummarizedExperiment,numeric}(
+  object,
+  percent,
+  condition_name = NULL,
+  mode = "global"
+)
 }
 \arguments{
 \item{object}{A \code{SummarizedExperiment} object.}
 
 \item{percent}{The minimum percentage (from 0 to 100) of samples in which a
-protein must have a valid (non-NA) value to be retained.}
+protein must have a finite value to be retained.}
+
+\item{condition_name}{Optional column name in colData defining groups.}
+
+\item{mode}{Filtering strategy: global (all samples pooled), any (at least
+one group meets the threshold), or all (every group meets the threshold).
+Group-wise modes require condition_name. For differential expression,
+any retains condition-specific proteins. Missingness alone does not establish
+differential abundance.}
 }
 \value{
 A modified object of the same class with proteins filtered.
@@ -21,4 +39,14 @@ A modified object of the same class with proteins filtered.
 \description{
 A generic function to filter proteins (rows) from a proteomics data object
 based on the percentage of samples where they have valid observations.
+}
+\details{
+A threshold of zero retains all rows, including entirely missing rows.
+}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, NA_real_, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+filter_proteins_by_percent(se, percent = 50, condition_name = "base_condition", mode = "any")
 }

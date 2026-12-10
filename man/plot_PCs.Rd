@@ -35,7 +35,7 @@ As this function calls \code{calculate_pca} internally, the data in the object
 must be imputed first. It is also recommended to use log-transformed and
 normalized data for the best results.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{plot_PCs(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 

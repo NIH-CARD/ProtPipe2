@@ -5,21 +5,22 @@
 \alias{plot_umap,SummarizedExperiment-method}
 \title{Plot UMAP Dimensionality Reduction Results}
 \usage{
-plot_umap(object, condition = NA, neighbors = 15, ...)
+plot_umap(object, condition = NA, neighbors = 15, seed = NULL, ...)
 
-\S4method{plot_umap}{SummarizedExperiment}(object, condition, neighbors)
+\S4method{plot_umap}{SummarizedExperiment}(object, condition = NA, neighbors = 15, seed = NULL, ...)
 }
 \arguments{
 \item{object}{A \code{SummarizedExperiment} object. The data should be imputed.}
 
 \item{condition}{A character string specifying the column name in the
-\code{condition} slot to use for coloring the points. If \code{NULL} (the default),
+\code{colData} to use for coloring the points. If \code{NA} (the default),
 \code{get_umap} will attempt to guess groups from sample names.}
 
 \item{neighbors}{The size of the local neighborhood for the UMAP calculation.}
 
-\item{...}{Additional arguments passed on to \code{get_umap}, and in turn to
-the \code{umap::umap} function (e.g., \code{min_dist}, \code{metric}).}
+\item{seed}{Optional non-negative integer seed passed to get_umap.}
+
+\item{...}{Reserved; additional arguments are not supported.}
 }
 \value{
 A \code{ggplot} object, which can be further customized or printed.
@@ -34,11 +35,11 @@ This function requires imputed, log-transformed, and normalized data for the
 best results, as these are the best inputs for the wrapped \code{get_umap} function.
 
 \strong{Important:} UMAP is a stochastic algorithm. For a reproducible plot, you
-\strong{must set a seed} (e.g., \code{set.seed(123)}) \emph{before} calling this function.
+can supply seed = 666 or set.seed(666) before calling this function.
 
 This function requires the \code{umap} and \code{ggplot2} packages.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{plot_umap(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 
@@ -56,7 +57,7 @@ if (requireNamespace("umap", quietly = TRUE)) {
   se <- create_se(raw_data)
 
   # For reproducible UMAP results, set a seed!
-  set.seed(42)
+  set.seed(666)
 
   # Generate the UMAP plot
   p <- plot_umap(se, neighbors = 3)

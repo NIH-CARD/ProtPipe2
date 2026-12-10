@@ -23,7 +23,7 @@ gene IDs in the second.}
 \item{term2name}{An optional two-column data frame with term IDs and readable
 term names.}
 
-\item{enrich_pvalue}{The p-value and q-value cutoff. Defaults to \code{1}.}
+\item{enrich_pvalue}{The BH-adjusted p-value cutoff. Defaults to \code{1}. Q-values are not used for filtering.}
 }
 \value{
 An \code{enrichResult} object, or \code{NULL} if no terms are enriched.
@@ -31,4 +31,10 @@ An \code{enrichResult} object, or \code{NULL} if no terms are enriched.
 \description{
 A thin wrapper around \code{clusterProfiler::enricher()} for user-supplied gene
 sets represented as \code{TERM2GENE} and optional \code{TERM2NAME} tables.
+}
+\examples{
+universe <- as.character(seq_len(20))
+sets <- data.frame(term = rep(c("A", "B"), each = 10),
+                   gene = universe)
+enrich_terms(universe[seq_len(10)], universe, sets)
 }

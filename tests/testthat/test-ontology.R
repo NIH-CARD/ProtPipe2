@@ -1,5 +1,6 @@
 test_that("read_ontology parses gmt files", {
   gmt <- tempfile(fileext = ".gmt")
+  on.exit(unlink(gmt), add = TRUE)
   writeLines(
     c(
       "TERM_A\tTerm A\t101\t102",
@@ -18,6 +19,7 @@ test_that("read_ontology parses gmt files", {
 
 test_that("read_ontology parses delimited ontology files", {
   tsv <- tempfile(fileext = ".tsv")
+  on.exit(unlink(tsv), add = TRUE)
   write.table(
     data.frame(
       term = c("TERM_A", "TERM_A", "TERM_B"),

@@ -15,7 +15,7 @@ gse_go(
 \item{gene_list}{A named numeric vector of genes. Names should be Entrez IDs
 and values should be the ranking metric (e.g., log2 fold change).}
 
-\item{enrich_pvalue}{The p-value cutoff for enrichment. Defaults to 1 (no cutoff).}
+\item{enrich_pvalue}{The BH-adjusted p-value cutoff. Defaults to 1 (no cutoff).}
 
 \item{org}{An organism annotation database (e.g., org.Hs.eg.db).}
 
@@ -28,4 +28,13 @@ enriched terms, otherwise NULL.
 \description{
 A wrapper around clusterProfiler::gseGO to perform GSEA for
 Gene Ontology terms on a ranked list of genes.
+}
+\examples{
+\donttest{
+genes <- AnnotationDbi::keys(org.Hs.eg.db::org.Hs.eg.db,
+                             keytype = "ENTREZID")
+genes <- sort(genes)[seq_len(200)]
+ranks <- stats::setNames(seq(2, -2, length.out = 200), genes)
+withr::with_seed(17, gse_go(ranks))
+}
 }

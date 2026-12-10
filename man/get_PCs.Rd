@@ -21,7 +21,7 @@ A list with two elements:
 \describe{
 \item{\code{summary}}{A data.table with the standard deviation, proportion of
 variance, and cumulative proportion for each component.}
-\item{\code{components}}{A data frame with the first 5 PCA scores (PC1-PC5)
+\item{\code{components}}{A data frame with the all available PCA scores
 for each sample, along with their assigned condition.}
 }
 }
@@ -34,16 +34,18 @@ This function expects data that has already been cleaned and imputed. Missing
 values (\code{NA}) will cause the PCA to fail. It is also highly
 recommended to perform log-transformation and normalization before PCA.
 The function will automatically remove proteins (rows) with zero variance
-across samples before running the analysis.
+across samples before running the analysis (variance <= 1e-9).
+PCA uses centered, unit-variance-scaled features and requires at least two
+samples and two retained features. Infinite values are rejected.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{get_PCs(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 
 }}
 \examples{
 # --- Create a sample SummarizedExperiment object ---
-set.seed(123)
+set.seed(666)
 counts <- matrix(rnorm(100 * 6, mean = 10, sd = 2), nrow = 100, ncol = 6)
 colnames(counts) <- paste0("Sample_", rep(c("A","B"), each=3), "_", 1:3)
 sample_info <- data.frame(

@@ -10,8 +10,14 @@ soma_all_output(DT)
 \item{DT}{A SomaScan ADAT object or data frame containing SomaScan measurements.}
 }
 \value{
-A list containing formatted \code{data} and \code{condition} data frames.
+A list containing formatted \code{data} and \code{condition} data frames,
+\code{number_samples}, and a logical buffer-based \code{detection} matrix.
 }
 \description{
 format soma adat into data and condition dataframes
+}
+\examples{
+if (requireNamespace("SomaDataIO", quietly = TRUE)) {
+  soma_all_output(SomaDataIO::example_data)
+}
 }

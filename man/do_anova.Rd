@@ -30,8 +30,16 @@ classical per-protein \code{aov()}, which is more robust when group sizes are
 small. \code{condition} must have at least 3 groups; for exactly 2 groups, use
 \code{do_limma_binary} instead.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{do_anova(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 
 }}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45),
+                  C_1 = c(32, 28, 50), C_2 = c(35, 31, 54))
+se <- create_se(dat, intensity_cols = 2:7)
+do_anova(se, "base_condition")
+}

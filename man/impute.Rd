@@ -3,7 +3,10 @@
 \name{impute}
 \alias{impute}
 \alias{impute,SummarizedExperiment,numeric-method}
-\title{Impute Missing Values with a Constant}
+\title{Objects already recorded as log2 scaled in their processing
+history are returned unchanged. Negative or infinite values
+are not permitted when transforming linear-scale intensities.
+Impute Missing Values with a Constant}
 \usage{
 impute(object, value)
 

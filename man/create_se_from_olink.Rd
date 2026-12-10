@@ -12,8 +12,10 @@ create_se_from_olink(npx, condition = NULL, filter = TRUE)
 \item{condition}{An optional data frame containing sample metadata. It is crucial
 that this file contains a column named 'SampleID' for merging.}
 
-\item{filter}{A logical value (TRUE/FALSE) indicating whether to filter out
-samples with QC warnings. Defaults to FALSE.}
+\item{filter}{A logical value indicating whether to exclude samples with an
+Olink QC warning. Defaults to TRUE. Measurements are not replaced with
+missing values; LOD and assay flags are stored in a separate detection
+assay for optional feature- and sample-level filtering.}
 }
 \value{
 A SummarizedExperiment object formatted for use with other package functions.
@@ -22,4 +24,9 @@ A SummarizedExperiment object formatted for use with other package functions.
 A wrapper function that processes a data frame of Olink NPX data, optionally
 merges it with a sample condition/metadata file, and formats the result into a
 SummarizedExperiment object for downstream analysis.
+}
+\examples{
+if (requireNamespace("OlinkAnalyze", quietly = TRUE)) {
+  create_se_from_olink(OlinkAnalyze::npx_data1)
+}
 }

@@ -30,19 +30,32 @@ do_t_test_binary(
 
 \item{control_group}{String: name of control group in \code{condition}.}
 
-\item{covariates}{Optional character vector: column names in \code{colData(object)} to regress out before testing.}
+\item{covariates}{Reserved for compatibility; must be NULL or empty.}
 }
 \value{
 A data frame with metadata, intensities, log fold change, p-values, and adjusted p-values.
+Includes original observed counts, detection fractions, imputed counts, and
+missingness pattern for each contrast when a ProtPipe missingness mask exists.
+\code{imputation_dependent} indicates at least one group has no observed values
+but has filled values. It is not a significance or sensitivity test.
+Without a mask these fields are NA because original detection is unknown.
 }
 \description{
 This function takes a \code{SummarizedExperiment} object and uses group labels in
 \code{colData(object)} to perform differential expression between a treatment group
-and a control group using per-protein t-tests. Optional covariates can be
-regressed out before testing.
+and a control group using per-protein Welch t-tests. For covariate-adjusted
+comparisons, use \code{do_limma_binary()} instead. Essentially constant features
+for which the t-test is undefined receive missing test statistics and p-values.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{do_t_test_binary(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 
 }}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+do_t_test_binary(se, "base_condition", treatment_group = "B", control_group = "A")
+}

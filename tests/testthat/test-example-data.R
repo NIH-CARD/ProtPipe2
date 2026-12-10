@@ -39,3 +39,29 @@ test_that("bundled neuron differentiation tables reconstruct a SummarizedExperim
   expect_true("differentiation_day" %in% colnames(as.data.frame(SummarizedExperiment::colData(se))))
   expect_equal(ncol(SummarizedExperiment::assay(se)), nrow(neuron_differentiation_metadata))
 })
+
+test_that("create_se documents and synchronizes numeric-leading sample IDs", {
+  dat <- data.frame(Protein = c("P1", "P2"), check.names = FALSE)
+  dat[["58"]] <- c(1, 2)
+  dat[["301"]] <- c(3, 4)
+  meta <- data.frame(SampleID = c("58", "301"), group = c("A", "B"))
+
+  se <- ProtPipe2::create_se(dat, sample_metadata = meta, intensity_cols = 2:3)
+  expect_identical(colnames(se), c("X58", "X301"))
+  expect_identical(rownames(SummarizedExperiment::colData(se)), c("X58", "X301"))
+})
+
+test_that("create_se rejects duplicate metadata IDs and aligns mismatches", {
+  dat <- data.frame(Protein = c("P1", "P2"), S1 = 1:2, S2 = 3:4)
+  duplicates <- data.frame(SampleID = c("S1", "S1"), group = c("A", "B"))
+  expect_error(ProtPipe2::create_se(dat, duplicates, 2:3), "duplicate")
+
+  partial <- data.frame(SampleID = c("S1", "extra"), group = c("A", "B"))
+  expect_warning(
+    expect_warning(se <- ProtPipe2::create_se(dat, partial, 2:3),
+                   "SampleIDs in metadata do not perfectly match"),
+    "Dropped metadata rows"
+  )
+  expect_identical(rownames(SummarizedExperiment::colData(se)), c("S1", "S2"))
+  expect_equal(as.character(SummarizedExperiment::colData(se)$group), c("A", NA_character_))
+})

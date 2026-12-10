@@ -21,3 +21,6 @@ decimals, scientific notation, and the strings "NA" or "NaN"), it converts
 that entire column to the numeric type. Columns containing non-numeric
 text are left unchanged.
 }
+\examples{
+convert_numeric_cols(data.frame(Protein = "P1", A_1 = "10"))
+}

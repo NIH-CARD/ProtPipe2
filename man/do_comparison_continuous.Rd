@@ -3,7 +3,7 @@
 \name{do_comparison_continuous}
 \alias{do_comparison_continuous}
 \alias{do_comparison_continuous,SummarizedExperiment-method}
-\title{Perform limma differential expression for a continuous outcome}
+\title{Calculate per-protein Spearman correlations}
 \usage{
 do_comparison_continuous(object, condition)
 
@@ -15,14 +15,24 @@ do_comparison_continuous(object, condition)
 \item{condition}{Column name in colData(object) used as the continuous predictor}
 }
 \value{
-A data frame with metadata, intensities, logFC, p-values
+A data frame with metadata, intensities, rho, P.Value and BH adj.P.Val
 }
 \description{
-This function takes a SummarizedExperiment object, a numeric condition column,
-and optional covariates, and performs limma-based differential expression.
+Computes Spearman correlations between each protein and a numeric sample
+variable after log2 transformation if needed. Assay missing values must
+be resolved first. No covariate adjustment is performed; use
+\code{\link[=do_linear_model]{do_linear_model()}} for adjusted regression.
 }
 \section{Methods (by class)}{
 \itemize{
 \item \code{do_comparison_continuous(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 
 }}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+SummarizedExperiment::colData(se)$Age <- c(20, 30, 40, 50)
+do_comparison_continuous(se, "Age")
+}

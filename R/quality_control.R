@@ -3,7 +3,7 @@
 setMethod("get_pg_counts", "SummarizedExperiment",
           function(object){
             # get the number of protein groups per sample
-            n_values <- colSums(!is.na(assay(object)))
+            n_values <- colSums(is.finite(assay(object)))
             pgcounts <- data.frame(Sample = names(n_values), Protein_Groups = n_values)
 
             return(pgcounts)
@@ -13,27 +13,38 @@ setMethod("get_pg_counts", "SummarizedExperiment",
 #' @rdname plot_pg_counts
 #' @export
 setMethod("plot_pg_counts", "SummarizedExperiment",
-          function(object, condition = NULL) {
+          function(object, condition = NULL, flagged_samples = NULL) {
 
             pgcounts <- get_pg_counts(object)
+            if (!is.null(flagged_samples) && !is.character(flagged_samples)) {
+              stop("'flagged_samples' must be a character vector.", call. = FALSE)
+            }
+            pgcounts$Status <- ifelse(
+              pgcounts$Sample %in% flagged_samples,
+              "Selected for exclusion", "Included"
+            )
+            pgcounts$LabelY <- pgcounts$Protein_Groups +
+              (0.05 * max(pgcounts$Protein_Groups))
 
             # Order samples by ascending counts
             n_samples <- nrow(pgcounts)
             if (is.null(condition)){
               if (n_samples > 20) {
-                p=ggplot2::ggplot(pgcounts, ggplot2::aes(x=Sample, y=Protein_Groups)) +
-                  ggplot2::geom_bar(stat="identity", fill="#67a9cf")+
+                p=ggplot2::ggplot(pgcounts, ggplot2::aes(x=.data$Sample, y=.data$Protein_Groups, fill=.data$Status)) +
+                  ggplot2::geom_bar(stat="identity")+
                   ggplot2::theme_classic()+
-                  ggplot2::labs(fill = "",x="",y='Number of Protein Groups')+
+                  ggplot2::scale_fill_manual(values = c("Included"="#67a9cf", "Selected for exclusion"="#d1495b"))+
+                  ggplot2::labs(fill = "Sample status",x="",y='Number of Protein Groups')+
                   ggplot2::scale_x_discrete(guide = ggplot2::guide_axis(angle = 90))
               }
               if (n_samples <= 20) {
-                p=ggplot2::ggplot(pgcounts, ggplot2::aes(x=Sample, y=Protein_Groups)) +
-                  ggplot2::geom_bar(stat="identity", fill="#67a9cf")+
+                p=ggplot2::ggplot(pgcounts, ggplot2::aes(x=.data$Sample, y=.data$Protein_Groups, fill=.data$Status)) +
+                  ggplot2::geom_bar(stat="identity")+
                   ggplot2::theme_classic()+
-                  ggplot2::labs(fill = "",x="",y='Number of Protein Groups')+
+                  ggplot2::scale_fill_manual(values = c("Included"="#67a9cf", "Selected for exclusion"="#d1495b"))+
+                  ggplot2::labs(fill = "Sample status",x="",y='Number of Protein Groups')+
                   ggplot2::scale_x_discrete(guide = ggplot2::guide_axis(angle = 90))+
-                  ggplot2::geom_text(ggplot2::aes(label=Protein_Groups, y=Protein_Groups + (0.05*max(pgcounts$Protein_Groups))))
+                  ggplot2::geom_text(ggplot2::aes(label=.data$Protein_Groups, y=.data$LabelY))
               }
             }else{
               # group by condition
@@ -67,103 +78,182 @@ setMethod("plot_pg_counts", "SummarizedExperiment",
 #' @export
 setMethod("plot_pg_intensities", "SummarizedExperiment",
           function(object) {
-            # Assuming PD@data is a data frame with proteins as rows and samples as columns
-            dat <- as.data.frame(assay(object))  # Or however you access your data frame in the wide format
-            dat_long <- reshape2::melt(dat,
-                                       measure.vars=names(dat)[sapply(dat, function(x) all(is.numeric(x)))],
-                                       variable.name='Sample',
-                                       value.name='Intensity')
-            dat_long <<-dat_long
-            dat_long <- dat_long[dat_long$Intensity>0,]
-            dat_long <- dat_long[rowSums(is.na(dat_long)) < ncol(dat_long),]
-            # Plot the boxplot
-            g <- ggplot2::ggplot(dat_long, ggplot2::aes(x = Sample, y = log10(Intensity))) +
-              ggplot2::geom_boxplot(outlier.shape = NA, fill = "#67a9cf") +
+            assay_matrix <- as.matrix(assay(object))
+            dat_long <- reshape2::melt(
+              as.data.frame(assay_matrix),
+              measure.vars = colnames(assay_matrix),
+              variable.name = "Sample",
+              value.name = "Intensity"
+            )
+            dat_long <- dat_long[is.finite(dat_long$Intensity), , drop = FALSE]
+            log2_scaled <- has_step(object, "log2_transform")
+
+            if (log2_scaled) {
+              dat_long$DisplayIntensity <- dat_long$Intensity
+              y_label <- "Log2 Protein Intensity"
+            } else {
+              # The log10 scale is a QC display only. It does not alter the
+              # abundance matrix stored in the SummarizedExperiment.
+              dat_long <- dat_long[dat_long$Intensity > 0, , drop = FALSE]
+              dat_long$DisplayIntensity <- log10(dat_long$Intensity)
+              y_label <- "Log10 Protein Intensity"
+            }
+
+            if (!nrow(dat_long)) {
+              stop("No finite intensities are available for plotting.", call. = FALSE)
+            }
+
+            dat_long$Sample <- factor(
+              dat_long$Sample,
+              levels = colnames(assay_matrix)
+            )
+            overall_median <- stats::quantile(
+              dat_long$DisplayIntensity, 0.50, na.rm = TRUE
+            )
+            g <- ggplot2::ggplot(
+              dat_long,
+              ggplot2::aes(
+                x = .data$Sample,
+                y = .data$DisplayIntensity
+              )
+            ) +
+              ggplot2::geom_boxplot(
+                outlier.shape = NA, fill = "#67a9cf", na.rm = TRUE
+              ) +
               ggplot2::theme_classic() +
-              ggplot2::labs(fill = "", x = "", y = "Log10 Protein Intensity") +
-              ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90)) +
-              ggplot2::geom_boxplot(width = 0.1) +
-              ggplot2::geom_hline(color = '#ef8a62', linetype = 'dashed',
-                                  ggplot2::aes(yintercept = quantile(log10(Intensity), 0.50, na.rm = TRUE)))
+              ggplot2::labs(x = "", y = y_label) +
+              ggplot2::theme(
+                axis.text.x = ggplot2::element_text(
+                  angle = 90, hjust = 1, vjust = 0.5
+                )
+              ) +
+              ggplot2::geom_boxplot(width = 0.1, na.rm = TRUE) +
+              ggplot2::geom_hline(
+                yintercept = overall_median,
+                color = "#ef8a62", linetype = "dashed"
+              )
 
             return(g)
           }
 )
+
+#' @rdname plot_pg_intensity_density
+#' @export
+setMethod("plot_pg_intensity_density", "SummarizedExperiment",
+          function(object) {
+            assay_matrix <- as.matrix(assay(object))
+            dat_long <- reshape2::melt(
+              as.data.frame(assay_matrix),
+              measure.vars = colnames(assay_matrix),
+              variable.name = "Sample", value.name = "Intensity"
+            )
+            dat_long <- dat_long[is.finite(dat_long$Intensity), , drop = FALSE]
+            if (has_step(object, "log2_transform")) {
+              dat_long$DisplayIntensity <- dat_long$Intensity
+              x_label <- "Log2 Protein Intensity"
+            } else {
+              dat_long <- dat_long[dat_long$Intensity > 0, , drop = FALSE]
+              dat_long$DisplayIntensity <- log10(dat_long$Intensity)
+              x_label <- "Log10 Protein Intensity"
+            }
+            if (!nrow(dat_long)) {
+              stop("No finite intensities are available for plotting.", call. = FALSE)
+            }
+            ggplot2::ggplot(
+              dat_long,
+              ggplot2::aes(x = .data$DisplayIntensity, colour = .data$Sample)
+            ) +
+              ggplot2::geom_density(na.rm = TRUE) +
+              ggplot2::theme_classic() +
+              ggplot2::labs(x = x_label, y = "Density", colour = "Sample")
+          })
 
 #' @rdname get_CVs
 #' @export
 setMethod("get_CVs", "SummarizedExperiment",
           function(object, condition, min_samples = 2) {
             condition_file <- as.data.frame(colData(object))
-            if (!condition %in% colnames(condition_file)) {
+            if (!condition %in% names(condition_file)) {
               stop("The selected condition does not appear in the condition file.")
             }
-
+            if (!is.numeric(min_samples) || length(min_samples) != 1L ||
+                !is.finite(min_samples) || min_samples < 2 ||
+                min_samples != floor(min_samples)) {
+              stop("min_samples must be an integer of at least 2.")
+            }
+            if (has_step(object, "log2_transform")) {
+              stop("CV requires linear-scale intensities before log2 transformation.")
+            }
             intensities <- as.matrix(assay(object))
             if (!is.numeric(intensities)) {
               stop("The assay must contain only numeric values.")
             }
-
-            conds <- condition_file[[condition]]
-            unique_conds <- (unique(conds))
-            group_sizes <- table(conds, useNA = "no")
-            undersized_groups <- names(group_sizes[group_sizes < min_samples])
-
-            if (length(undersized_groups) > 0) {
-              stop(
-                paste0(
-                  "Selected groups must each contain at least ", min_samples,
-                  " samples. Too few samples in: ",
-                  paste(undersized_groups, collapse = ", "), "."
-                )
-              )
+            if ("protpipe_missing_mask" %in% names(SummarizedExperiment::assays(object))) {
+              mask <- SummarizedExperiment::assay(object, "protpipe_missing_mask")
+              intensities[mask] <- NA_real_
             }
-
-            cv_list <- lapply(unique_conds, function(cond) {
+            intensities[!is.finite(intensities)] <- NA_real_
+            if (any(intensities < 0, na.rm = TRUE)) {
+              stop("CV requires nonnegative linear-scale intensities.")
+            }
+            conds <- as.character(condition_file[[condition]])
+            groups <- unique(conds[!is.na(conds) & nzchar(trimws(conds))])
+            protein <- if (ncol(rowData(object))) rowData(object)[[1L]] else rownames(object)
+            if (is.null(protein)) protein <- seq_len(nrow(object))
+            result <- lapply(groups, function(cond) {
               idx <- which(conds == cond)
-              if (length(idx) < min_samples) {
-                return(NULL)
-              }
-
               sub_data <- intensities[, idx, drop = FALSE]
-              means <- matrixStats::rowMeans2(sub_data, na.rm = TRUE)
-              sds <- matrixStats::rowSds(sub_data, na.rm = TRUE)
-              cvs <- sds * 100/ means
-
-              data.frame(
-                Protein = rowData(object)[[1]],
-                CV = cvs,
-                Condition = cond,
-                stringsAsFactors = FALSE
-              )
+              counts <- rowSums(!is.na(sub_data))
+              cvs <- rep(NA_real_, nrow(object))
+              eligible <- which(counts >= min_samples)
+              if (length(eligible)) {
+                x <- sub_data[eligible, , drop = FALSE]
+                means <- matrixStats::rowMeans2(x, na.rm = TRUE)
+                sds <- matrixStats::rowSds(x, na.rm = TRUE)
+                valid <- is.finite(means) & means > 0 & is.finite(sds)
+                cvs[eligible[valid]] <- 100 * sds[valid] / means[valid]
+                cvs[!is.finite(cvs)] <- NA_real_
+              }
+              if (any(counts < min_samples)) {
+                message("Insufficient observations in group ", cond, ": ",
+                        sum(counts < min_samples), " protein(s); CV set to NA.")
+              }
+              data.frame(Protein = protein, CV = cvs,
+                         Condition = rep(cond, nrow(object)), stringsAsFactors = FALSE)
             })
-
-            cv_df <- do.call(rbind, cv_list)
-            cv_df <- cv_df[!is.na(cv_df$CV), ]
-            return(cv_df)
+            if (!length(result)) {
+              message("No nonmissing condition groups; returning an empty CV table.")
+              return(data.frame(Protein = protein[FALSE], CV = numeric(), Condition = character()))
+            }
+            do.call(rbind, result)
           }
 )
 
 #' @rdname plot_CVs
 #' @export
 setMethod("plot_CVs", "SummarizedExperiment",
-          function(object, condition, plot_type = "violin") {
+          function(object, condition, plot_type = "violin", min_samples = 2) {
             plot_type <- match.arg(plot_type, choices = c("violin", "jitter"))
 
-            cv_df <- get_CVs(object, condition)
-            cv_df$Condition <- as.factor(cv_df$Condition)
+            cv_df <- get_CVs(object, condition, min_samples = min_samples)
+            groups <- unique(cv_df$Condition)
+            cv_df <- cv_df[is.finite(cv_df$CV), , drop = FALSE]
+            cv_df$Condition <- factor(cv_df$Condition, levels = groups)
             p <- ggplot2::ggplot(cv_df, ggplot2::aes(x = Condition, y = CV)) +
               ggplot2::theme_classic() +
               ggplot2::labs(x = "", y = "Coefficient of Variation (%)") +
-              ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90)) +
-              ggplot2::geom_hline(
-                ggplot2::aes(yintercept = stats::quantile(CV, 0.5, na.rm = TRUE)),
-                color = "#ef8a62", linetype = "dashed"
-              )
+              ggplot2::scale_x_discrete(drop = FALSE) +
+              ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+            if (!nrow(cv_df)) {
+              return(p + ggplot2::labs(subtitle = "No valid CV values"))
+            }
+            p <- p + ggplot2::geom_hline(
+              yintercept = stats::median(cv_df$CV),
+              color = "#ef8a62", linetype = "dashed")
 
             if (plot_type == "violin") {
               p <- p +
-                ggplot2::geom_violin(fill = "#67a9cf", color = "black", trim = FALSE) +
+                ggplot2::geom_violin(data = cv_df[stats::ave(cv_df$CV, cv_df$Condition, FUN = length) >= 2, , drop = FALSE], fill = "#67a9cf", color = "black", trim = FALSE) +
                 ggplot2::geom_boxplot(width = 0.1, outlier.shape = NA)
             } else if (plot_type == "jitter") {
               p <- p +
@@ -200,11 +290,12 @@ setMethod("get_sample_correlation", "SummarizedExperiment",
                             method = method,
                             use = "pairwise.complete.obs")
 
-            # Format correlations as 3 digits
-            dt.corrs <- data.table::data.table(reshape2::melt(dt.corrs, measure.vars=dt.corrs[,rn], value.name='Spearman'))
-            dt.corrs <- dt.corrs[! is.na('Spearman')]
-            data.table::setnames(dt.corrs, c('Var1', 'Var2'), c('SampleA','SampleB'))
-            dt.corrs <- dt.corrs %>% dplyr::mutate(Spearman = round(Spearman, 3))
+            # Format correlations as 3 digits. Explicitly name the value column;
+            # reshape2's matrix method does not consistently honor value.name.
+            dt.corrs <- data.table::as.data.table(reshape2::melt(dt.corrs))
+            data.table::setnames(dt.corrs, names(dt.corrs)[seq_len(3)], c("SampleA", "SampleB", "Spearman"))
+            dt.corrs <- dt.corrs[!is.na(dt.corrs[["Spearman"]]), ]
+            dt.corrs$Spearman <- round(dt.corrs$Spearman, 3)
 
             return(dt.corrs[])
           }
@@ -235,8 +326,10 @@ setMethod("plot_correlation_heatmap", "SummarizedExperiment",
               ordering_vector <- metadata[[order_by]]
 
               # Attempt to extract all digits from the ordering variable
-              # The suppressWarnings (@) is used in case there are no numbers, to avoid a warning message.
-              numeric_part <- suppressWarnings(as.numeric(gsub("\\D", "", ordering_vector)))
+              # Empty digit strings represent missing numeric sort keys.
+              digits <- gsub("\\D", "", ordering_vector)
+              digits[!is.na(digits) & !nzchar(digits)] <- NA_character_
+              numeric_part <- as.numeric(digits)
 
               # If the numeric conversion was successful (i.e., we found numbers), sort by them.
               if (!all(is.na(numeric_part))) {

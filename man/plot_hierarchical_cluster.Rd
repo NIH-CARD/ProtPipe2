@@ -40,7 +40,7 @@ This function expects clean, imputed data. Missing values (\code{NA}) will cause
 an error. For meaningful biological results, it is highly recommended to use
 data that has been log-transformed and normalized before clustering.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{plot_hierarchical_cluster(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 

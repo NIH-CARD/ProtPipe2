@@ -1,13 +1,13 @@
 ---
-title: "getting-started"
+title: "Getting started with ProtPipe2"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{getting-started}
+  %\VignetteIndexEntry{Getting started with ProtPipe2}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r chunk-options, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
@@ -17,11 +17,11 @@ knitr::opts_chunk$set(
 ```
 ## Introduction
 
-The `ProtPipe` package provides downstream proteomics workflows based on `SummarizedExperiment`. This vignette uses a packaged example object so the analysis starts from a ready-to-use dataset rather than reconstructing the object from raw files.
+The `ProtPipe2` package provides downstream proteomics workflows based on `SummarizedExperiment`. This vignette uses a packaged example object so the analysis starts from a ready-to-use dataset rather than reconstructing the object from raw files.
 
 ## Setup and Data Loading
 
-First, we load the `ProtPipe` package.
+First, we load the `ProtPipe2` package.
 ```{r setup}
 suppressPackageStartupMessages(library(ProtPipe2))
 library(SummarizedExperiment)
@@ -66,9 +66,17 @@ Next, we can assess the reproducibility between replicates by plotting a correla
 ProtPipe2::plot_correlation_heatmap(se)
 ```
 
+### Coefficient of variation (MS)
+
+Calculate CV (100 × SD / mean) on observed linear-scale intensities before log2 transformation and imputation. Technical replicates assess precision; biological replicates also include biological variability. Features with fewer than two observed values have undefined CV (NA).
+
+```{r cv}
+ProtPipe2::plot_CVs(se, condition = "differentiation_day")
+```
+
 ## Data Pre-processing
 
-`ProtPipe` includes functions for common pre-processing steps like normalization and imputation.
+`ProtPipe2` includes functions for common pre-processing steps like normalization and imputation. Each operation records its name, parameters, and details in `metadata(se)$processing_log`.
 
 ### Normalization
 Here, we apply median normalization to align the intensity distributions across all samples.
@@ -79,19 +87,45 @@ se_normalized <- ProtPipe2::median_normalize(se)
 ProtPipe2::plot_pg_intensities(se_normalized)
 ```
 
+### Transformation
+
+Downstream multivariate and differential analyses use log2-scale abundance. For
+linear-scale inputs, transform once after optional normalization. Olink NPX is
+already log2 scaled and must not be transformed again.
+
+```{r transformation}
+se_log2 <- ProtPipe2::log2_transform(se_normalized)
+```
+
 ### Imputation
-Missing values must be handled before many downstream analyses. We will use the "down-shifted normal" (Perseus-like) imputation method. As this is a stochastic method, we set a seed for reproducibility.
+Missing values must be handled before many downstream analyses. For this DIA example, we use sample-wise down-shifted normal imputation (the default), assuming missingness is primarily due to low abundance. This assumption is not universal and should not be automatically applied to Olink or SomaScan. Set a seed for reproducibility. Use `method = "protein"` to reproduce the previous default. Both methods leave entirely missing features unresolved. If no log2 step is recorded, `impute_left_dist()` assumes linear intensities and automatically applies `log2(x + 1)` with a message. Externally log2-scaled inputs must be marked in the processing history before calling it. Unresolved missing values must be checked before downstream analysis.
 
 ```{r imputation}
-set.seed(123) # Set a seed for reproducible imputation
-se_imputed <- ProtPipe2::impute_left_dist(se_normalized)
+se_imputed <- ProtPipe2::impute_left_dist(se_log2, seed = 123, method = "sample")
 
-# The object should no longer have missing values
+# Check for unresolved missing values before downstream analysis
 any(is.na(assay(se_imputed)))
 
 # Create a preprocessing report 
-report <- generate_preprocessing_report(se_imputed)
+report <- tempfile(fileext = ".md")
+tryCatch({
+  generate_preprocessing_report(se_imputed, output_file = report)
+}, finally = unlink(report))
 ```
+
+### Exporting a reproducible analysis bundle
+
+The same analysis object used by the Shiny app can be exported for local inspection or reuse. The bundle includes the processed abundance matrix, feature and sample annotations, an ordered Markdown processing report, and the complete `SummarizedExperiment` object.
+
+```{r export-analysis, eval = FALSE}
+out_dir <- tempfile("protpipe-export-")
+dir.create(out_dir)
+tryCatch({
+  export_protpipe_results(se_imputed, output_dir = out_dir)
+}, finally = unlink(out_dir, recursive = TRUE))
+```
+
+For Olink and SomaScan imports, detection filtering preserves the reported NPX or RFU values. Subsequent preprocessing may change the exported abundance matrix. Platform-aware detection information remains in the object's separate `detected` assay.
 
 
 ## Downstream Analysis and Visualization
@@ -103,7 +137,7 @@ With a clean, complete dataset, we can now explore the relationships between sam
 PCA is a powerful tool for visualizing the primary sources of variation in the data and assessing sample clustering.
 
 ```{r pca-plot}
-# The plot_pca function is a convenient wrapper that calculates and plots the results
+# The plot_PCs function is a convenient wrapper that calculates and plots the results
 ProtPipe2::plot_PCs(se_imputed, condition = "differentiation_day") +
   labs(title = "PCA by time point")
 ```
@@ -112,16 +146,16 @@ ProtPipe2::plot_PCs(se_imputed, condition = "differentiation_day") +
 
 Lets plot a UMAP.
 
-```{r umap-plot}
-# The plot_pca function is a convenient wrapper that calculates and plots the results
-ProtPipe2::plot_umap(se_imputed, condition = "differentiation_day", neighbors = 6) +
+```{r umap-plot, eval=requireNamespace("umap", quietly = TRUE)}
+# plot_umap calculates the embedding and returns a ggplot object.
+ProtPipe2::plot_umap(se_imputed, condition = "differentiation_day", neighbors = 6, seed = 123) +
   labs(title = "UMAP by time point")
 ```
 
 ### Differential Expression
 
 To illustrate a simple two-group comparison, we compare Day 28 and Day 0
-directly with limma.
+directly with limma. For adjusted analyses, supply covariate column names through `covariates`. Inspect confounding with `diagnose_batch()` before batch correction; completely confounded effects cannot be separated.
 
 ```{r volcano-plot}
 de <- ProtPipe2::do_limma_binary(
@@ -140,7 +174,7 @@ ProtPipe2::plot_volcano(
 ### Pathway Analysis
 
 We can perform a simple Gene Ontology enrichment analysis on the differential
-expression results.
+expression results. UniProt-first mapping retains protein-level results and excludes unresolved mappings only from enrichment. ORA uses unique valid tested mapped genes as its universe; GSEA uses median finite effects per gene. BH-adjusted P-values determine enrichment significance. Imputation choice and gene-level aggregation can change pathway conclusions.
 
 ```{r pathway-analysis}
 pathways <- ProtPipe2::enrich_pathways(
@@ -182,6 +216,12 @@ ProtPipe2::plot_proteomics_heatmap(
 
 ## Conclusion
 
-This vignette demonstrated a complete ProtPipe workflow starting from a
+This vignette demonstrated a complete ProtPipe2 workflow starting from a
 packaged `SummarizedExperiment`. The same pattern extends to user-supplied
 objects constructed with `create_se()`.
+
+## Session information
+
+```{r session-information}
+sessionInfo()
+```

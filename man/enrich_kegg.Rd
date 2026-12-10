@@ -18,7 +18,7 @@ enrich_kegg(
 \item{all_gene_vector}{A character vector of all background (universe) Entrez
 gene IDs against which to test.}
 
-\item{enrich_pvalue}{The p-value and q-value cutoff for enrichment. Defaults to 1.}
+\item{enrich_pvalue}{The BH-adjusted p-value cutoff. Defaults to 1. Q-values are not used for filtering.}
 
 \item{org}{An organism annotation database (e.g., org.Hs.eg.db) used to
 map Entrez IDs to gene symbols.}
@@ -32,4 +32,10 @@ enriched pathways, otherwise NULL.
 \description{
 A wrapper around clusterProfiler::enrichKEGG to perform ORA
 to find enriched KEGG pathways from a list of significant genes.
+}
+\examples{
+\donttest{
+genes <- c("7157", "1956", "672", "7124", "3569", "7422")
+enrich_kegg(genes[seq_len(3)], genes) # Requires internet access.
+}
 }

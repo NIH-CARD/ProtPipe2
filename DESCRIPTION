@@ -1,55 +1,45 @@
 Package: ProtPipe2
-Title: ProtPipe2: proteomics analysis tool
-Version: 0.0.0.9000
+Title: Multiplatform Downstream Proteomics Analysis
+Version: 0.99.0
 Authors@R: 
-    person("Jacob", "Epstein", , "jacobepstein02@gmail.com", role = c("aut", "cre"),
-           comment = c(ORCID = "0009-0003-7979-3532"))
-Description: ProtPipe2 provides reproducible workflows for downstream proteomics analysis through the ProtPipe R package and a Shiny interface. The package supports data import into SummarizedExperiment, quality control, filtering, normalization, imputation, batch correction, dimensionality reduction, clustering, differential intensity analysis, and abundance profiling. It also includes visualization and pathway or gene set enrichment utilities for interpretation of protein-level results.
+    c(
+        person("Ziyi", "Li",
+               email = "happyliziyi@gmail.com",
+               role = c("aut", "cre")),
+        person("Jacob", "Epstein",
+               email = "jacobepstein02@gmail.com",
+               role = "aut")
+    )
+Description: Provides reproducible workflows for downstream analysis of
+    processed mass-spectrometry, Olink NPX, and SomaScan ADAT proteomics data.
+    The package imports data into 'SummarizedExperiment', supports quality
+    control, platform-aware detection filtering, preprocessing, batch correction,
+    clustering, differential intensity analysis, visualization, and pathway
+    interpretation, and records processing choices for export. 
+Depends: R (>= 4.6.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
+biocViews: Software, Proteomics, MassSpectrometry, QualityControl,
+        Preprocessing, Normalization, DifferentialExpression,
+        Clustering, Visualization, Pathways
 Roxygen: list(markdown = TRUE)
-Suggests: 
-    knitr,
-    rmarkdown,
-    testthat (>= 3.0.0),
-    umap,
-    shiny,
-    shinyjs,
-    bslib,
-    markdown,
-    zip,
-    readxl,
-    OlinkAnalyze,
-    SomaDataIO,
-    DelayedMatrixStats,
-    org.Hs.eg.db,
-    org.Mm.eg.db,
-    org.Rn.eg.db,
-    org.Dm.eg.db,
-    org.Ce.eg.db
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0), umap, readxl,
+        OlinkAnalyze, SomaDataIO, DelayedMatrixStats, impute,
+        missForest, org.Mm.eg.db, org.Rn.eg.db, org.Dm.eg.db,
+        org.Ce.eg.db
 Config/testthat/edition: 3
-Imports:
-    SummarizedExperiment,
-    S4Vectors,
-    ggplot2,
-    data.table,
-    ggdendro,
-    ggrepel,
-    reshape2,
-    limma,
-    dplyr,
-    tidyr,
-    matrixStats,
-    stats,
-    methods,
-    utils,
-    rlang,
-    magrittr,
-    grid,
-    clusterProfiler,
-    enrichplot,
-    ggpubr,
-    tibble
-URL: https://nih-card.github.io/ProtPipe2/
+Imports: SummarizedExperiment, S4Vectors, ggplot2, data.table,
+        ggdendro, ggrepel, reshape2, limma, dplyr, tidyr, matrixStats,
+        stats, methods, utils, tools, rlang, magrittr, grid,
+        clusterProfiler, AnnotationDbi, org.Hs.eg.db, enrichplot,
+        ggpubr, tibble, withr
+URL: https://nih-card.github.io/ProtPipe2/,
+        https://github.com/nih-card/ProtPipe2
+BugReports: https://github.com/nih-card/ProtPipe2/issues
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2
+NeedsCompilation: no
+Author: Ziyi Li [aut, cre],
+  Jacob Epstein [aut]
+Maintainer: Ziyi Li <happyliziyi@gmail.com>
+LazyData: false

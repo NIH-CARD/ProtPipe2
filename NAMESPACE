@@ -2,28 +2,36 @@
 
 export("%>%")
 export(add_entrez)
-export(apply_min_intenisty)
+export(apply_min_intensity)
 export(batch_correct)
+export(compare_batch_pca)
 export(compare_protein)
 export(convert_numeric_cols)
 export(create_se)
 export(create_se_from_olink)
 export(create_se_from_soma)
 export(detect_intensity_cols)
+export(detect_proteomics_platform)
+export(diagnose_batch)
 export(do_anova)
 export(do_comparison_continuous)
 export(do_limma_binary)
+export(do_linear_model)
 export(do_t_test_binary)
 export(enrich_go)
 export(enrich_kegg)
 export(enrich_pathways)
 export(enrich_terms)
+export(exclude_samples)
+export(export_protpipe_results)
+export(filter_by_detection_rate)
 export(filter_outlier_samples)
 export(filter_proteins_by_percent)
 export(filter_unique_proteins)
 export(generate_preprocessing_report)
 export(get_CVs)
 export(get_PCs)
+export(get_detection_rates)
 export(get_pg_counts)
 export(get_sample_correlation)
 export(get_umap)
@@ -32,33 +40,43 @@ export(gse_kegg)
 export(gse_terms)
 export(has_step)
 export(impute)
+export(impute_knn)
 export(impute_left_dist)
+export(impute_mean)
+export(impute_median)
 export(impute_min)
+export(impute_random_forest)
+export(load_example_data)
+export(load_example_ms_inputs)
 export(lod_filter)
 export(log2_transform)
 export(mean_normalize)
 export(median_normalize)
 export(olink_all_output)
+export(platform_qc_description)
 export(plot_CVs)
 export(plot_PCs)
 export(plot_correlation_heatmap)
 export(plot_correlation_volcano)
+export(plot_detection_rates)
 export(plot_hierarchical_cluster)
+export(plot_imputation_distribution)
 export(plot_pg_counts)
 export(plot_pg_intensities)
+export(plot_pg_intensity_density)
 export(plot_proteomics_heatmap)
 export(plot_umap)
 export(plot_volcano)
 export(read_ontology)
-export(run_protpipe_shiny)
 export(soma_all_output)
 export(z_score)
-exportMethods(apply_min_intenisty)
+exportMethods(apply_min_intensity)
 exportMethods(batch_correct)
 exportMethods(compare_protein)
 exportMethods(do_anova)
 exportMethods(do_comparison_continuous)
 exportMethods(do_limma_binary)
+exportMethods(do_linear_model)
 exportMethods(do_t_test_binary)
 exportMethods(filter_outlier_samples)
 exportMethods(filter_overlap)
@@ -82,37 +100,46 @@ exportMethods(plot_correlation_heatmap)
 exportMethods(plot_hierarchical_cluster)
 exportMethods(plot_pg_counts)
 exportMethods(plot_pg_intensities)
+exportMethods(plot_pg_intensity_density)
 exportMethods(plot_proteomics_heatmap)
 exportMethods(plot_umap)
 exportMethods(z_score)
-importFrom(S4Vectors,"metadata<-")
-importFrom(S4Vectors,metadata)
-importFrom(SummarizedExperiment,"assay<-")
-importFrom(SummarizedExperiment,assay)
-importFrom(SummarizedExperiment,assayNames)
-importFrom(SummarizedExperiment,assays)
-importFrom(SummarizedExperiment,colData)
-importFrom(SummarizedExperiment,rowData)
-importFrom(dplyr,across)
-importFrom(dplyr,everything)
-importFrom(dplyr,inner_join)
-importFrom(dplyr,matches)
-importFrom(dplyr,rename)
-importFrom(dplyr,select)
+importFrom(S4Vectors,
+  "metadata<-",
+  metadata
+)
+importFrom(SummarizedExperiment,
+  "assay<-",
+  assay,
+  assayNames,
+  assays,
+  colData,
+  rowData
+)
+importFrom(dplyr,
+  across,
+  everything,
+  inner_join,
+  matches,
+  rename,
+  select
+)
 importFrom(magrittr,"%>%")
 importFrom(methods,is)
 importFrom(rlang,.data)
-importFrom(stats,as.formula)
-importFrom(stats,cor)
-importFrom(stats,cor.test)
-importFrom(stats,dist)
-importFrom(stats,hclust)
-importFrom(stats,median)
-importFrom(stats,model.matrix)
-importFrom(stats,na.omit)
-importFrom(stats,p.adjust)
-importFrom(stats,quantile)
-importFrom(stats,sd)
-importFrom(stats,setNames)
-importFrom(stats,var)
+importFrom(stats,
+  as.formula,
+  cor,
+  cor.test,
+  dist,
+  hclust,
+  median,
+  model.matrix,
+  na.omit,
+  p.adjust,
+  quantile,
+  sd,
+  setNames,
+  var
+)
 importFrom(utils,head)

@@ -4,7 +4,7 @@
 \alias{create_se_from_soma}
 \title{Create a SummarizedExperiment Object from SomaScan Data}
 \usage{
-create_se_from_soma(adat, condition = NULL, filter = TRUE)
+create_se_from_soma(adat, condition = NULL, filter = FALSE)
 }
 \arguments{
 \item{adat}{A SomaScan ADAT object, typically loaded using the SomaDataIO package.}
@@ -12,14 +12,22 @@ create_se_from_soma(adat, condition = NULL, filter = TRUE)
 \item{condition}{An optional data frame containing sample metadata. This is passed to
 the downstream create_protdata function for integration.}
 
-\item{filter}{A logical value (TRUE/FALSE) indicating whether to perform
-filtering on the data, including for buffer controls. Defaults to TRUE.}
+\item{filter}{Retained for backward compatibility. Buffer-based detection is
+stored in a separate logical assay and the reported RFU values are
+preserved. Use \code{filter_by_detection_rate()} to apply user-defined feature
+and sample thresholds.}
 }
 \value{
 A SummarizedExperiment object formatted for use with other package functions.
 }
 \description{
-Processes SomaScan data from an ADAT object, optionally performs filtering
-(e.g., on buffer controls), and formats the result into a SummarizedExperiment object
-for downstream analysis.
+Processes SomaScan data from an ADAT object and formats it as a
+SummarizedExperiment. Reported RFU values are preserved. Buffer-referenced
+detection is stored separately for quality control and optional detection-rate
+filtering.
+}
+\examples{
+if (requireNamespace("SomaDataIO", quietly = TRUE)) {
+  create_se_from_soma(SomaDataIO::example_data)
+}
 }

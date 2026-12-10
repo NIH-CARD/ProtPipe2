@@ -10,7 +10,7 @@ plot_volcano(
   lfc_threshold = 1,
   fdr_threshold = 0.01,
   labelgene = NULL,
-  adj = T
+  adj = TRUE
 )
 }
 \arguments{
@@ -31,7 +31,8 @@ Genes with an adjusted p-value greater than or equal to this threshold will be l
 If provided, only these genes will be labeled in the plot.}
 
 \item{adj}{A boolean. Set to true to use adj.P.val for the y axis (default) and false to
-use P.value.}
+use P.value.
+Zero p-values are bounded at the smallest positive normal double for plotting only.}
 }
 \value{
 A \code{ggplot2} object representing the volcano plot.
@@ -41,4 +42,9 @@ This function generates a volcano plot based on log fold changes (logFC) and
 adjusted p-values from differential expression analysis. It highlights genes
 that pass the specified thresholds for logFC and FDR (false discovery rate).
 Optionally, it can label genes of interest or the top up/downregulated genes.
+}
+\examples{
+de <- data.frame(Genes = c("P1", "P2", "P3"),
+                 logFC = c(2, -2, 0), adj.P.Val = c(0.001, 0.002, 0.5))
+plot_volcano(de)
 }

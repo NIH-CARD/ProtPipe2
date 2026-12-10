@@ -21,16 +21,21 @@ These effects will be preserved during the correction. If \code{NULL} (the defau
 only an intercept is protected.}
 }
 \value{
-A \code{SummarizedExperiment} object with a new assay named
-\code{"corrected"} containing the batch-corrected data.
+A \code{SummarizedExperiment} object with its primary assay replaced by
+batch-corrected data. Other assays are unchanged.
 }
 \description{
 This function uses the \code{removeBatchEffect} method from the limma package to
 adjust for known batch effects in the data.
 }
+\details{
+Use normalized log-scale data. Batch and protected biological effects
+must be identifiable in the combined design. For differential testing, prefer
+including batch directly in the statistical model rather than testing corrected data.
+}
 \examples{
 # --- Create a sample SummarizedExperiment object ---
-set.seed(123)
+set.seed(666)
 counts <- matrix(rnorm(100 * 6, mean = 10, sd = 2), nrow = 100, ncol = 6)
 colnames(counts) <- paste0("Sample", 1:6)
 
@@ -49,6 +54,6 @@ corrected_se <- batch_correct(se,
                               bio_variables = "Condition")
 
 # --- Inspect the result ---
-SummarizedExperiment::assayNames(corrected_se) # Now includes "corrected"
+SummarizedExperiment::assay(corrected_se)
 
 }

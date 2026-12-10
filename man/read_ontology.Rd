@@ -30,3 +30,9 @@ Supported formats are:
 Gene identifiers in uploaded ontologies must match the identifiers used for
 enrichment. In the ProtPipe Shiny app, this currently means Entrez gene IDs.
 }
+\examples{
+path <- tempfile(fileext = ".gmt")
+writeLines("TERM_A\tTerm A\t101\t102", path)
+read_ontology(path)
+unlink(path)
+}

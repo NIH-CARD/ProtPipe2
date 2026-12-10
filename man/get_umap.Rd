@@ -5,23 +5,25 @@
 \alias{get_umap,SummarizedExperiment-method}
 \title{Calculate UMAP Dimensionality Reduction}
 \usage{
-get_umap(object, condition = NA, neighbors = 15, ...)
+get_umap(object, condition = NA, neighbors = 15, seed = NULL, ...)
 
-\S4method{get_umap}{SummarizedExperiment}(object, condition, neighbors)
+\S4method{get_umap}{SummarizedExperiment}(object, condition = NA, neighbors = 15, seed = NULL, ...)
 }
 \arguments{
 \item{object}{A \code{SummarizedExperiment} object. The data should be imputed.}
 
 \item{condition}{A character string specifying the column name in the
-\code{condition} slot to use for labeling points. If \code{NULL} (the default), it
+\code{colData} to use for labeling points. If \code{NA} (the default), it
 will attempt to guess groups from sample names.}
 
 \item{neighbors}{The size of the local neighborhood UMAP will look at. This is a
 key hyperparameter affecting the balance between local and global structure.
-Defaults to 15.}
+Defaults to 15; must be between 2 and the sample count minus one.}
 
-\item{...}{Additional arguments passed on to the \code{umap::umap} function (e.g.,
-\code{min_dist}, \code{n_epochs}, \code{metric}).}
+\item{seed}{Optional non-negative integer seed. NULL preserves caller-controlled randomness.
+An explicit seed restores the caller's RNG state on exit.}
+
+\item{...}{Reserved; additional arguments are not supported.}
 }
 \value{
 A \code{data.table} with columns for \code{Sample}, \code{UMAP1}, \code{UMAP2}, and \code{Condition}.
@@ -38,13 +40,23 @@ an error. For meaningful results, it is highly recommended to use data that has
 been log-transformed and normalized.
 
 \strong{Important:} UMAP is a stochastic algorithm, meaning it will produce slightly
-different results each time it is run. For reproducible results, you \strong{must set
-a seed} (e.g., \code{set.seed(123)}) before calling this function.
+different results each time it is run. Supply seed = 666 or set.seed(666)
+before calling this function for reproducibility within the same environment.
 
 This function requires the \code{umap} package to be installed from CRAN.
 }
-\section{Functions}{
+\section{Methods (by class)}{
 \itemize{
 \item \code{get_umap(SummarizedExperiment)}: Method for SummarizedExperiment objects.
 
 }}
+\examples{
+if (requireNamespace("umap", quietly = TRUE)) {
+  m <- outer(seq_len(12), seq_len(10),
+             function(i, j) sin(i * j) + cos(i + j))
+  dimnames(m) <- list(paste0("P", seq_len(12)),
+                      paste0("S", seq_len(10)))
+  se <- SummarizedExperiment::SummarizedExperiment(assays = list(m))
+  get_umap(se, neighbors = 3, seed = 42)
+}
+}

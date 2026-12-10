@@ -25,9 +25,9 @@ same row.
 
 The imputation value can be scaled by a multiplicative factor \code{alpha}.
 
-Negative values are treated as missing and converted to \code{NA} before
-imputation. Proteins with no observed values in any sample (all-NA rows)
-are imputed with \code{0}.
+Negative values are preserved because they are valid for log-scaled assays,
+including Olink NPX. Proteins with no observed values in any sample (all-NA
+rows) remain missing. Multiplicative alpha is not a low-abundance offset on log scales.
 }
 \examples{
 # Create data with different minimums and NAs in each row

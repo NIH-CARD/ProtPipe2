@@ -21,3 +21,10 @@ A \code{SummarizedExperiment} object.
 Given a prot_meta column name, it will remove rows so that each value in the column is unique.
 For each row the analyte with 1) the lowest missing values and 2) the greatest median intensity will be kept.
 }
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+filter_unique_proteins(se, col = "Protein")
+}

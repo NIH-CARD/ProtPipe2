@@ -87,8 +87,8 @@ setMethod("compare_protein",
                 missing_groups <- setdiff(selected_groups, available_groups)
 
                 if (length(missing_groups) > 0) {
-                  warning(paste0("The following items in 'selected_groups' were not found in the '",
-                                 condition, "' column: ", paste(missing_groups, collapse = ", ")))
+                  warning("The following items in 'selected_groups' were not found in the '",
+                          condition, "' column: ", paste(missing_groups, collapse = ", "))
                 }
 
                 # 3. Filter the dataframe
@@ -143,14 +143,14 @@ setMethod("compare_protein",
                 }, error = function(e) {
 
                   # If an error occurs, stop the execution and provide a clear message.
-                  stop(paste("Statistical comparison failed. This can happen if a group has too few non-missing observations.\nOriginal error:", e$message))
+                  stop("Statistical comparison failed. This can happen if a group has too few non-missing observations.\nOriginal error: ", e$message)
 
                 })
 
                 # Only add the layer if there are significant results to show
                 if (nrow(stat_test) > 0) {
                   # Convert the significant pairs data.frame into the list format ggpubr requires
-                  significant_comparisons <- lapply(1:nrow(stat_test), function(i) {
+                  significant_comparisons <- lapply(seq_len(nrow(stat_test)), function(i) {
                     c(stat_test$group1[i], stat_test$group2[i])
                   })
 

@@ -7,7 +7,7 @@
 #             intensities <- assay(object) %>% as.data.frame()
 #             prot_meta <- rowData(object) %>% as.data.frame()
 #             if (is.null(protmeta_col)) { protmeta_col <- names(prot_meta)[1] }
-#             if (!protmeta_col %in% colnames(prot_meta)) { stop(paste("Column", protmeta_col, "not found in rowData slot")) }
+#             if (!protmeta_col %in% colnames(prot_meta)) { stop("Column ", protmeta_col, " not found in rowData slot") }
 #
 #             if (!is.null(genes)) {
 #               match_genes <- tolower(prot_meta[[protmeta_col]]) %in% tolower(genes)
@@ -97,7 +97,7 @@ setMethod("plot_proteomics_heatmap", "SummarizedExperiment",
             intensities <- assay(object) %>% as.data.frame()
             prot_meta <- rowData(object) %>% as.data.frame()
             if (is.null(protmeta_col)) { protmeta_col <- names(prot_meta)[1] }
-            if (!protmeta_col %in% colnames(prot_meta)) { stop(paste("Column", protmeta_col, "not found in rowData slot")) }
+            if (!protmeta_col %in% colnames(prot_meta)) { stop("Column ", protmeta_col, " not found in rowData slot") }
 
             if (!is.null(genes)) {
               match_genes <- tolower(prot_meta[[protmeta_col]]) %in% tolower(genes)

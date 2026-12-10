@@ -8,6 +8,8 @@ setMethod("get_PCs", "SummarizedExperiment",
             data_for_pca <- assay(object)
 
             # Stop if data contains missing values
+            if (ncol(data_for_pca) < 2L || nrow(data_for_pca) < 2L) stop("PCA requires at least two samples and two features.")
+            if (any(is.infinite(data_for_pca))) stop("PCA requires finite values.")
             if (anyNA(data_for_pca)) {
               stop("Missing values (NA) found. Please impute before running PCA.")
             }
@@ -17,7 +19,7 @@ setMethod("get_PCs", "SummarizedExperiment",
 
             # Filter out proteins (now columns) with zero variance
             variances <- apply(pca_data_transposed, 2, var)
-            pca_data_filtered <- pca_data_transposed[, variances > 1e-9]
+            pca_data_filtered <- pca_data_transposed[, variances > 1e-9, drop = FALSE]
 
             if (ncol(pca_data_filtered) < 2) {
               stop("Not enough features with variance to perform PCA.")
@@ -32,7 +34,10 @@ setMethod("get_PCs", "SummarizedExperiment",
             pca_summary$percent <- round(pca_summary$percent * 100, digits = 2)
 
             # Format the principal components data frame
-            pca_df <- as.data.frame(pca$x)[, seq_len(min(5, ncol(pca$x))), drop = FALSE]
+            # Keep every available component so callers can select any valid
+            # pair (for example, PC3 versus PC7) rather than being limited to
+            # the first five components.
+            pca_df <- as.data.frame(pca$x)
             pca_df$Sample <- rownames(pca_df)
 
             # Add the condition information
@@ -83,7 +88,17 @@ setMethod("plot_PCs", "SummarizedExperiment",
 
             # Step 3: Create the plot
             # Use the .data pronoun for tidy evaluation of string variable names
-            p <- ggplot2::ggplot(pca_df, ggplot2::aes(x = .data[[pc_x]], y = .data[[pc_y]], color = Condition)) +
+            p <- ggplot2::ggplot(
+              pca_df,
+              ggplot2::aes(
+                x = .data[[pc_x]], y = .data[[pc_y]],
+                color = .data$Condition,
+                text = paste0(
+                  "Sample: ", .data$Sample,
+                  "<br>Group: ", .data$Condition
+                )
+              )
+            ) +
               ggplot2::geom_point(size = 4, alpha = 0.8) +
               ggplot2::xlab(xlab_text) +
               ggplot2::ylab(ylab_text) +
@@ -106,12 +121,15 @@ setMethod("plot_hierarchical_cluster", "SummarizedExperiment",
             cluster_data <- assay(object)
 
             # Check for missing values; this is critical.
+            if (ncol(cluster_data) < 2L) stop("Clustering requires at least two samples.")
+            if (any(is.infinite(cluster_data))) stop("Clustering requires finite values.")
             if (any(is.na(cluster_data))) {
               stop("Missing values (NA) found. Please impute data before clustering.")
             }
 
             # Filter rows that are all zero to avoid issues with distance calculations
-            cluster_data <- cluster_data[rowSums(abs(cluster_data)) > 0, ]
+            cluster_data <- cluster_data[rowSums(abs(cluster_data)) > 0, , drop = FALSE]
+            if (!nrow(cluster_data)) stop("No nonzero features remain for clustering.")
 
             # --- 2. Perform Clustering ---
 
@@ -136,21 +154,29 @@ setMethod("plot_hierarchical_cluster", "SummarizedExperiment",
 #' @describeIn get_umap Method for SummarizedExperiment objects.
 #' @export
 setMethod("get_umap", "SummarizedExperiment",
-          function(object, condition, neighbors) {
+          function(object, condition, neighbors, seed = NULL, ...) {
             # --- 1. Input Validation and Data Prep ---
             if (!requireNamespace("umap", quietly = TRUE)) stop("Please install the 'umap' package.")
 
             umap_data <- assay(object)
 
+            if (length(neighbors) != 1L || !is.numeric(neighbors) || !is.finite(neighbors) ||
+                neighbors != floor(neighbors) || neighbors < 2 || neighbors >= ncol(umap_data)) {
+              stop("neighbors must be an integer from 2 to the number of samples minus one.")
+            }
+            if (any(is.infinite(umap_data))) stop("UMAP requires finite values.")
             if (any(is.na(umap_data))) {
               stop("Missing values (NA) found. Please impute data before running UMAP.")
             }
 
-            umap_data <- umap_data[rowSums(abs(umap_data), na.rm = TRUE) > 0, ]
+            umap_data <- umap_data[rowSums(abs(umap_data), na.rm = TRUE) > 0, , drop = FALSE]
+            if (!nrow(umap_data)) stop("No nonzero features remain for UMAP.")
 
             # --- 2. Run UMAP ---
-            # The function does NOT set a seed; the user must do this for reproducibility.
-            umap_result <- umap::umap(t(umap_data), n_neighbors = neighbors)
+            dots <- list(...)
+            if (length(dots)) stop("Additional UMAP arguments are not supported; use neighbors and seed.")
+            run_umap <- function() umap::umap(t(umap_data), n_neighbors = neighbors)
+            umap_result <- if (is.null(seed)) run_umap() else with_protpipe_seed(seed, run_umap())
 
             # --- 3. Format Output ---
             umap_df <- data.table::as.data.table(umap_result$layout, keep.rownames = TRUE)
@@ -173,18 +199,28 @@ setMethod("get_umap", "SummarizedExperiment",
 #' @describeIn plot_umap Method for SummarizedExperiment objects.
 #' @export
 setMethod("plot_umap", "SummarizedExperiment",
-          function(object, condition, neighbors) {
+          function(object, condition, neighbors, seed = NULL, ...) {
 
             # Step 1: Call the calculation method to get UMAP coordinates.
-            # Pass the ellipsis (...) to allow for more umap arguments.
+            # Forward reserved arguments so get_umap can reject unsupported options.
             umap_df <- get_umap(
               object = object,
               condition = condition,
-              neighbors = neighbors
+              neighbors = neighbors, seed = seed, ...
             )
 
             # Step 2: Create the plot
-            p <- ggplot2::ggplot(umap_df, ggplot2::aes(x = UMAP1, y = UMAP2, color = Condition)) +
+            p <- ggplot2::ggplot(
+              umap_df,
+              ggplot2::aes(
+                x = .data$UMAP1, y = .data$UMAP2,
+                color = .data$Condition,
+                text = paste0(
+                  "Sample: ", .data$Sample,
+                  "<br>Group: ", .data$Condition
+                )
+              )
+            ) +
               ggplot2::geom_point(size = 4, alpha = 0.8) +
               ggplot2::theme_classic() +
               ggplot2::labs(
@@ -195,8 +231,6 @@ setMethod("plot_umap", "SummarizedExperiment",
             return(p)
           }
 )
-
-
 
 
 

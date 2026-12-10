@@ -9,7 +9,7 @@ enrich_pathways(
   lfc_threshold = 1,
   fdr_threshold = 0.01,
   enrich_pvalue = 0.05,
-  go_org = org.Hs.eg.db,
+  go_org = org.Hs.eg.db::org.Hs.eg.db,
   kegg_org = "hsa",
   gene_col = "Genes",
   adj = TRUE,
@@ -19,7 +19,9 @@ enrich_pathways(
   term2name = NULL,
   run_ora = TRUE,
   run_gsea = TRUE,
-  run_kegg = FALSE
+  run_kegg = FALSE,
+  uniprot_col = NULL,
+  mode = c("auto", "directional", "overall")
 )
 }
 \arguments{
@@ -32,7 +34,7 @@ threshold to define significant genes for ORA. Defaults to \code{1}.}
 \item{fdr_threshold}{A numeric value for the adjusted p-value (FDR) threshold
 to define significant genes for ORA. Defaults to \code{0.01}.}
 
-\item{enrich_pvalue}{A numeric value for the p-value cutoff used to determine
+\item{enrich_pvalue}{A numeric value for the BH-adjusted p-value cutoff used to determine
 significant enrichment for pathways/terms. Defaults to \code{0.05}.}
 
 \item{go_org}{An annotation database object (e.g., \code{org.Hs.eg.db} for human)
@@ -64,6 +66,18 @@ custom ontologies.}
 \item{run_gsea}{Logical; run gene set enrichment analysis.}
 
 \item{run_kegg}{Logical; also run KEGG analyses. Defaults to \code{FALSE}.}
+
+\item{uniprot_col}{Optional UniProt column passed to \code{\link[=add_entrez]{add_entrez()}}. Standard
+DIA, Olink and SomaScan columns are detected automatically. Unresolved
+mappings are excluded. ORA uses unique IDs and excludes significant
+bidirectional genes from both foregrounds, retaining them in the universe.
+GSEA uses the median finite effect per gene. Mapping and input diagnostics
+are included in results.}
+
+\item{mode}{Enrichment mode: directional (default for signed effects), or
+overall for omnibus ANOVA. Auto detects an F column without a signed
+effect column. Overall mode uses finite nonnegative F statistics and valid
+selected p-values, ignores the fold-change cutoff and skips GSEA.}
 }
 \value{
 A list containing two named elements:
@@ -71,15 +85,17 @@ A list containing two named elements:
 \item{\code{results}}{A list of data frames with the detailed enrichment statistics for each analysis type (e.g., \code{go_up}, \code{kegg_down}, \code{gse_go}).}
 \item{\code{plots}}{A list of \code{ggplot} objects for visualizing the enrichment results (e.g., dot plots, bar plots).}
 }
-The function returns \code{NULL} if the initial mapping of gene identifiers to
-Entrez IDs fails.
+If no genes map, the returned results retain mapping diagnostics.
 }
 \description{
 This function conducts a full suite of pathway enrichment analyses on a given
 differential expression (DE) result set. It performs Over-Representation
 Analysis (ORA) for significantly up- and down-regulated genes, as well as
 Gene Set Enrichment Analysis (GSEA) on the complete ranked list of genes.
-It analyzes both Gene Ontology (GO) terms and KEGG pathways.
+It analyzes both Gene Ontology (GO) terms and KEGG pathways. For omnibus
+ANOVA, overall ORA returns \code{ora} and optionally \code{kegg} without direction.
+The universe contains unique mapped genes with valid F and p-values;
+the foreground is the significant subset. No GSEA is run in overall mode.
 }
 \examples{
 # Create a sample DE results dataframe
@@ -89,14 +105,14 @@ de_results <- data.frame(
   adj.P.Val = c(0.001, 0.005, 0.002, 0.009, 0.003, 0.0001, 0.008, 0.001)
 )
 
-# This example requires an internet connection and the org.Hs.eg.db package.
-\dontrun{
+# This example uses the locally installed org.Hs.eg.db package.
+\donttest{
 if (requireNamespace("org.Hs.eg.db", quietly = TRUE)) {
   enrichment_output <- enrich_pathways(
     DE = de_results,
     lfc_threshold = 1.5,
     fdr_threshold = 0.01,
-    go_org = org.Hs.eg.db,
+    go_org = org.Hs.eg.db::org.Hs.eg.db,
     kegg_org = 'hsa'
   )
 

@@ -4,14 +4,23 @@
 \alias{olink_all_output}
 \title{Format Olink NPX Data into Data and Condition Tables}
 \usage{
-olink_all_output(my_npx)
+olink_all_output(my_npx, filter = TRUE)
 }
 \arguments{
 \item{my_npx}{A data frame of Olink NPX measurements.}
+
+\item{filter}{Logical; when TRUE (default), exclude samples carrying an
+Olink QC warning. Numeric NPX values are otherwise preserved.}
 }
 \value{
-A list containing \code{data}, \code{condition}, and \code{number_samples}.
+A list containing \code{data}, \code{condition}, \code{number_samples},
+\code{detection}, and \code{excluded_samples}.
 }
 \description{
 Format Olink NPX Data into Data and Condition Tables
+}
+\examples{
+if (requireNamespace("OlinkAnalyze", quietly = TRUE)) {
+  olink_all_output(OlinkAnalyze::npx_data1)
+}
 }

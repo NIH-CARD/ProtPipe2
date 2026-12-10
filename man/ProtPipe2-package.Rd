@@ -4,10 +4,12 @@
 \name{ProtPipe2-package}
 \alias{ProtPipe2}
 \alias{ProtPipe2-package}
-\title{ProtPipe2: proteomics analysis tool}
+\title{ProtPipe2: Multiplatform Downstream Proteomics Analysis}
 \description{
-Reproducible workflows for downstream proteomics analysis. All exported
-functions accept and return \code{SummarizedExperiment} objects.
+Reproducible workflows for downstream analysis of processed mass-spectrometry,
+Olink NPX, and SomaScan ADAT proteomics data. All exported analysis functions
+use \code{SummarizedExperiment} objects, retaining platform-aware detection
+information and the ordered processing history.
 }
 \section{Imported accessors}{
 
@@ -25,15 +27,18 @@ wide, so its functions are called with \code{data.table::} instead.
 Useful links:
 \itemize{
   \item \url{https://nih-card.github.io/ProtPipe2/}
+  \item \url{https://github.com/nih-card/ProtPipe2}
+  \item Report bugs at \url{https://github.com/nih-card/ProtPipe2/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Jacob Epstein \email{jacobepstein02@gmail.com} (\href{https://orcid.org/0009-0003-7979-3532}{ORCID})
+\strong{Maintainer}: Ziyi Li \email{happyliziyi@gmail.com}
 
 Authors:
 \itemize{
-  \item Jacob Epstein \email{jacobepstein02@gmail.com} (\href{https://orcid.org/0009-0003-7979-3532}{ORCID})
+  \item Ziyi Li \email{happyliziyi@gmail.com}
+  \item Jacob Epstein \email{jacobepstein02@gmail.com}
 }
 
 }

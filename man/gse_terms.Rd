@@ -15,7 +15,7 @@ gene IDs in the second.}
 \item{term2name}{An optional two-column data frame with term IDs and readable
 term names.}
 
-\item{enrich_pvalue}{The p-value cutoff. Defaults to \code{1}.}
+\item{enrich_pvalue}{The BH-adjusted p-value cutoff. Defaults to \code{1}.}
 }
 \value{
 A \code{gseaResult} object, or \code{NULL} if no terms are enriched.
@@ -23,4 +23,12 @@ A \code{gseaResult} object, or \code{NULL} if no terms are enriched.
 \description{
 A thin wrapper around \code{clusterProfiler::GSEA()} for user-supplied gene sets
 represented as \code{TERM2GENE} and optional \code{TERM2NAME} tables.
+}
+\examples{
+universe <- as.character(seq_len(20))
+sets <- data.frame(term = rep(c("A", "B"), each = 10),
+                   gene = universe)
+ranks <- stats::setNames(c(seq(2, 1.1, length.out = 10),
+                          seq(-1.1, -2, length.out = 10)), universe)
+withr::with_seed(17, gse_terms(ranks, sets))
 }

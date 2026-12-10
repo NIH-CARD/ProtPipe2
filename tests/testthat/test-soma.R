@@ -5,6 +5,12 @@ testthat::skip_if_not_installed("SomaDataIO")
 dat <- SomaDataIO::example_data
 data1 <- soma_all_output(dat)
 
+test_that("SomaScan import keeps only unique biological samples", {
+  expect_true(all(grepl("Sample", data1$condition$SampleType, ignore.case = TRUE)))
+  expect_identical(anyDuplicated(data1$condition$SampleID), 0L)
+  expect_equal(data1$number_samples, nrow(data1$condition))
+})
+
 
 test_that("create se object from somascan data without filtering", {
   soma_pro <- create_se_from_soma(dat, filter = FALSE)
@@ -22,9 +28,9 @@ test_that("create se object from somascan data without filtering", {
 
 test_that("create se object from somascan data with filtering", {
   soma_pro <- create_se_from_soma(dat, filter = TRUE)
-  soma_imputed <- impute(soma_pro, 0)
+  soma_filtered <- filter_by_detection_rate(soma_pro, 0, 0)
   DE <- do_limma_binary(
-    soma_imputed,
+    soma_filtered,
     condition = "Sex",
     control_group = "F",
     treatment_group = "M",
@@ -32,4 +38,9 @@ test_that("create se object from somascan data with filtering", {
   )
   p <- plot_volcano(DE, label_col = "Genes")
   expect_s4_class(soma_pro, "SummarizedExperiment")
+  expect_true("detected" %in% SummarizedExperiment::assayNames(soma_pro))
+  expect_identical(
+    SummarizedExperiment::assay(soma_pro),
+    SummarizedExperiment::assay(create_se_from_soma(dat, filter = FALSE))
+  )
 })

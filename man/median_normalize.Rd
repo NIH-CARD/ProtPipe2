@@ -23,13 +23,18 @@ object. This method corrects for systematic, sample-specific biases (e.g.,
 differences in sample loading or instrument sensitivity) to make the samples
 more comparable.
 
-The function operates by first calculating the median intensity for each
-sample (column). It then calculates the median of these medians (the "global
-median"). Finally, it scales the intensities in each sample by a
-multiplicative factor so that every sample has the same median abundance,
-equal to the global median.
+The function calculates the median intensity for each sample (column) and the
+median of those medians (the "global median"). On a linear scale, each sample
+is adjusted multiplicatively to the global median. For an object already
+marked as log2 transformed, samples are centered additively instead.
 }
 \details{
-This type of multiplicative adjustment is typically appropriate for raw,
-non-log-transformed intensity data.
+The scale-aware adjustment preserves the input abundance scale.
+}
+\examples{
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+median_normalize(se)
 }
