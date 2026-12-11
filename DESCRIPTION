@@ -33,8 +33,8 @@ Imports: SummarizedExperiment, S4Vectors, ggplot2, data.table,
         stats, methods, utils, tools, rlang, magrittr, grid,
         clusterProfiler, AnnotationDbi, org.Hs.eg.db, enrichplot,
         ggpubr, tibble, withr
-URL: https://nih-card.github.io/ProtPipe2/,
-        https://github.com/nih-card/ProtPipe2
+URL: https://nih-card.github.io/ProtPipe2/docs/,
+    https://github.com/nih-card/ProtPipe2
 BugReports: https://github.com/nih-card/ProtPipe2/issues
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.2

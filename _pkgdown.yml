@@ -1,0 +1,28 @@
+url: https://nih-card.github.io/ProtPipe2/docs/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, articles, workflows, reference, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Articles
+      menu:
+      - text: Analysis overview
+        href: articles/analysis-overview.html
+    workflows:
+      text: Workflows
+      menu:
+      - text: Mass spectrometry
+        href: articles/getting-started.html
+
+articles:
+- title: Scientific guidance
+  contents:
+  - articles/analysis-overview
+- title: Workflows
+  contents:
+  - getting-started
