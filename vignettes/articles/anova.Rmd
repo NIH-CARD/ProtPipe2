@@ -1,0 +1,48 @@
+---
+title: "Multiple-group comparison: ANOVA"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+```
+
+The same bundled neuronal differentiation data and illustrative preprocessing are used throughout these tutorials. Left-shift imputation assumes low-abundance missingness; compare alternative preprocessing choices before drawing biological conclusions.
+
+## Question
+Which proteins vary across differentiation time points, without selecting a single pairwise contrast?
+
+```{r}
+table(colData(se)$differentiation_day)
+a <- do_anova(se, condition = "differentiation_day")
+head(a)
+sum(a$adj.P.Val <= .05, na.rm = TRUE)
+hist(a$P.Value, breaks = 30, main = "Omnibus P-values", xlab = "P-value")
+```
+
+The omnibus F-test asks whether at least one group differs. It does not identify the differing pair or a direction. Use planned pairwise contrasts for direction; account for multiplicity across contrasts as appropriate.
+
+## Overall pathway enrichment
+
+```{r}
+p <- enrich_pathways(a, gene_col = "PG.Genes", uniprot_col = "PG.ProteinGroups", mode = "overall", fdr_threshold = .05, run_gsea = FALSE, run_kegg = FALSE)
+names(p$results)
+for (g in p$plots) if (!is.null(g)) print(g)
+```
+
+Overall ORA uses significant mapped genes without splitting them into up and down sets. No signed GSEA is performed. Empty enrichment results are valid.
+
+
+## Session information
+
+```{r}
+sessionInfo()
+```

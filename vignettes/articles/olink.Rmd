@@ -1,0 +1,95 @@
+---
+title: "Olink: NPX group comparison"
+output: rmarkdown::html_document
+---
+
+## Scientific question and data
+
+Demonstrate a two-group comparison using the example distributed with OlinkAnalyze. This is not the publication cohort. Install the optional dependency before rendering this article.
+
+```{r, eval=FALSE}
+install.packages("OlinkAnalyze")
+```
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+## Import
+
+```{r}
+se <- ProtPipe2::load_example_data("olink")
+```
+## Inspect the imported data
+
+```{r}
+dim(se)
+head(as.data.frame(colData(se)))
+head(as.data.frame(rowData(se)))
+assayNames(se)
+ProtPipe2::plot_pg_counts(se)
+ProtPipe2::plot_pg_intensities(se)
+ProtPipe2::plot_correlation_heatmap(se)
+```
+
+Inspect sample counts and distributions before selecting exclusions. Correlation alone does not establish sample quality.
+## Detection and preprocessing
+
+NPX is already on the log2 scale. Do not transform again. Detection is stored separately from abundance. Olink uses LOD and assay QC information. The 10% minimum detection thresholds below are deliberately permissive and illustrative, not universal recommendations.
+
+```{r}
+summary(rowMeans(assay(se, "detected"), na.rm = TRUE))
+processed <- ProtPipe2::filter_by_detection_rate(se, 10, 10)
+# For this complete-case demonstration, retain finite rows only.
+processed <- processed[rowSums(!is.finite(assay(processed))) == 0, ]
+dim(processed)
+```
+
+Complete-case filtering can favor high-detection features. No imputation or additional normalization is assumed here. Detection filtering does not replace below-threshold reported abundances with missing values.
+## Explore and compare samples
+
+```{r}
+stopifnot(all(is.finite(assay(processed))))
+ProtPipe2::plot_PCs(processed, condition = "Condition")
+table(colData(processed)[["Condition"]])
+de <- ProtPipe2::do_limma_binary(processed,
+  condition = "Condition", control_group = "Control",
+  treatment_group = "TreatmentA")
+head(de[, c("Genes", "logFC", "P.Value", "adj.P.Val")])
+sum(de$adj.P.Val <= 0.05, na.rm = TRUE)
+ProtPipe2::plot_volcano(de, label_col = "Genes")
+```
+
+Positive logFC indicates higher abundance in TreatmentA relative to Control. Use BH-adjusted P-values for inference; these example comparisons demonstrate the software, not validated biological discoveries.
+
+## Pathway interpretation
+
+```{r}
+pathways <- ProtPipe2::enrich_pathways(de,
+  gene_col = "Genes", uniprot_col = "Protein_Group",
+  lfc_threshold = 0.5, fdr_threshold = 0.05,
+  source = "go", run_gsea = FALSE, run_kegg = FALSE)
+head(pathways$results$ora_gene_input)
+for (nm in c("ora_up", "ora_down")) {
+  print(head(pathways$results[[nm]]))
+  if (!is.null(pathways$plots[[paste0(nm, "_dotplot")]]))
+    print(pathways$plots[[paste0(nm, "_dotplot")]])
+}
+```
+
+The background consists of unique mapped genes with valid comparison statistics. Empty enrichment results are valid and should not be interpreted as evidence of no biological effect.
+
+## Export the processed object
+
+```{r, eval=FALSE}
+ProtPipe2::export_protpipe_results(processed, output_dir = "protpipe-results")
+write.table(de, "differential-results.tsv", sep = "\t", row.names = FALSE)
+saveRDS(pathways, "pathways.rds")
+```
+
+
+## Session information
+
+```{r}
+sessionInfo()
+```

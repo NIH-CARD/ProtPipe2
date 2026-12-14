@@ -1,0 +1,41 @@
+---
+title: "Continuous association: Spearman and linear regression"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+```
+
+The same bundled neuronal differentiation data and illustrative preprocessing are used throughout these tutorials. Left-shift imputation assumes low-abundance missingness; compare alternative preprocessing choices before drawing biological conclusions.
+
+## Question
+How does abundance relate to differentiation day treated as a numeric predictor?
+
+```{r}
+colData(se)$day_numeric <- as.numeric(sub("^Day", "", as.character(colData(se)$differentiation_day)))
+stopifnot(all(is.finite(colData(se)$day_numeric)))
+s <- do_comparison_continuous(se, condition = "day_numeric")
+l <- do_linear_model(se, predictor = "day_numeric")
+head(s)
+head(l)
+plot_correlation_volcano(s, label_col = "PG.Genes", fdr_threshold = .05)
+plot_volcano(l, label_col = "PG.Genes", lfc_threshold = .02, fdr_threshold = .05)
+```
+
+Spearman rho measures monotonic association, not a slope. The linear model estimates the log2 abundance change per day, with limma variance moderation. Its logFC column is a coefficient, not a two-group fold change. The illustrative 0.02 effect threshold is per day. Nonlinear trajectories may not be captured by either summary. Neither result establishes causality.
+
+
+## Session information
+
+```{r}
+sessionInfo()
+```

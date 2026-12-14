@@ -1,0 +1,40 @@
+---
+title: "Two-group comparison: t-test and limma"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+```
+
+The same bundled neuronal differentiation data and illustrative preprocessing are used throughout these tutorials. Left-shift imputation assumes low-abundance missingness; compare alternative preprocessing choices before drawing biological conclusions.
+
+## Question
+Which protein groups differ between Day28 and Day0? Compare the two methods on identical inputs and contrasts.
+
+```{r}
+tt <- do_t_test_binary(se, condition = "differentiation_day", control_group = "Day0", treatment_group = "Day28")
+lm <- do_limma_binary(se, condition = "differentiation_day", control_group = "Day0", treatment_group = "Day28")
+head(tt)
+head(lm)
+data.frame(method = c("t-test", "limma"), tested = c(sum(is.finite(tt$P.Value)), sum(is.finite(lm$P.Value))), BH_significant = c(sum(tt$adj.P.Val <= .05, na.rm = TRUE), sum(lm$adj.P.Val <= .05, na.rm = TRUE)))
+plot_volcano(tt, label_col = "PG.Genes", fdr_threshold = .05)
+plot_volcano(lm, label_col = "PG.Genes", fdr_threshold = .05)
+```
+
+Both methods estimate a group difference on the log2 scale. Limma moderates variance estimates across features; the t-test does not. Neither method here accounts for paired or repeated observations. Positive logFC indicates higher abundance at Day28. Counts use BH alone; volcano highlights additionally apply an effect threshold. The number of discoveries is not a measure of accuracy.
+
+
+## Session information
+
+```{r}
+sessionInfo()
+```

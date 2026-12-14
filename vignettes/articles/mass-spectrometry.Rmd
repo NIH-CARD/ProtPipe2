@@ -1,0 +1,97 @@
+---
+title: "Mass spectrometry: neuronal differentiation"
+output: rmarkdown::html_document
+---
+
+## Scientific question
+
+How does protein abundance change between the initial and final time points of neuronal differentiation? This tutorial uses the bundled protein intensity and sample metadata tables.
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+## Import protein intensities
+
+```{r}
+inputs <- ProtPipe2::load_example_ms_inputs()
+head(inputs$sample_metadata)
+se <- ProtPipe2::create_se(inputs$intensities,
+  sample_metadata = inputs$sample_metadata,
+  intensity_cols = inputs$sample_metadata$SampleID)
+```
+## Inspect the imported data
+
+```{r}
+dim(se)
+head(as.data.frame(colData(se)))
+head(as.data.frame(rowData(se)))
+assayNames(se)
+ProtPipe2::plot_pg_counts(se)
+ProtPipe2::plot_pg_intensities(se)
+ProtPipe2::plot_correlation_heatmap(se)
+```
+
+Inspect sample counts and distributions before selecting exclusions. Correlation alone does not establish sample quality.
+## Preprocess
+
+CV is evaluated on observed linear intensities. Here we retain features detected in at least half the samples globally, transform once, median normalize, and use sample-wise left-shift imputation as an illustrative low-abundance missingness assumption.
+
+```{r}
+ProtPipe2::plot_CVs(se, condition = "differentiation_day")
+filtered <- ProtPipe2::filter_proteins_by_percent(se, 50)
+processed <- ProtPipe2::log2_transform(filtered)
+processed <- ProtPipe2::median_normalize(processed)
+processed <- ProtPipe2::impute_left_dist(processed, method = "sample", seed = 666)
+dim(processed)
+```
+## Explore and compare samples
+
+```{r}
+stopifnot(all(is.finite(assay(processed))))
+ProtPipe2::plot_PCs(processed, condition = "differentiation_day")
+table(colData(processed)[["differentiation_day"]])
+stopifnot(all(c("day_0", "day_28") %in%
+  as.character(colData(processed)[["differentiation_day"]])))
+de <- ProtPipe2::do_limma_binary(processed,
+  condition = "differentiation_day", control_group = "day_0",
+  treatment_group = "day_28")
+head(de[, c("PG.Genes", "logFC", "P.Value", "adj.P.Val")])
+sum(de$adj.P.Val <= 0.05, na.rm = TRUE)
+ProtPipe2::plot_volcano(de, label_col = "PG.Genes")
+```
+
+Positive logFC indicates higher abundance at day 28 (`day_28`) relative to day 0 (`day_0`). Use BH-adjusted P-values for inference; these example comparisons demonstrate the software, not validated biological discoveries.
+
+## Pathway interpretation
+
+```{r}
+pathways <- ProtPipe2::enrich_pathways(de,
+  gene_col = "PG.Genes", uniprot_col = "PG.ProteinGroups",
+  lfc_threshold = 0.5, fdr_threshold = 0.05,
+  source = "go", run_gsea = FALSE, run_kegg = FALSE)
+head(pathways$results$ora_gene_input)
+for (nm in c("ora_up", "ora_down")) {
+  print(head(pathways$results[[nm]]))
+  if (!is.null(pathways$plots[[paste0(nm, "_dotplot")]]))
+    print(pathways$plots[[paste0(nm, "_dotplot")]])
+}
+```
+
+The background consists of unique mapped genes with valid comparison statistics. Empty enrichment results are valid and should not be interpreted as evidence of no biological effect.
+
+## Export the processed object
+
+```{r, eval=FALSE}
+ProtPipe2::export_protpipe_results(processed, output_dir = "protpipe-results")
+write.table(de, "differential-results.tsv", sep = "\t", row.names = FALSE)
+saveRDS(pathways, "pathways.rds")
+```
+
+
+## Session information
+
+```{r}
+sessionInfo()
+```

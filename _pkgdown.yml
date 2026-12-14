@@ -5,7 +5,7 @@ template:
 
 navbar:
   structure:
-    left: [intro, articles, workflows, reference, news]
+    left: [intro, articles, workflows, statistics, reference, news]
     right: [search, github]
   components:
     articles:
@@ -17,12 +17,41 @@ navbar:
       text: Workflows
       menu:
       - text: Mass spectrometry
-        href: articles/getting-started.html
+        href: articles/mass-spectrometry.html
+      - text: Olink
+        href: articles/olink.html
+      - text: SomaScan
+        href: articles/somascan.html
+    statistics:
+      text: Statistical analysis
+      menu:
+      - text: Choosing a method
+        href: articles/choosing-statistical-method.html
+      - text: Two-group comparison
+        href: articles/two-group.html
+      - text: ANOVA
+        href: articles/anova.html
+      - text: Continuous association
+        href: articles/continuous-association.html
+      - text: Covariate adjustment
+        href: articles/covariate-adjustment.html
 
 articles:
-- title: Scientific guidance
+- title: Getting started
+  contents:
+  - getting-started
+- title: Articles
   contents:
   - articles/analysis-overview
 - title: Workflows
   contents:
-  - getting-started
+  - articles/mass-spectrometry
+  - articles/olink
+  - articles/somascan
+- title: Statistical analysis
+  contents:
+  - articles/choosing-statistical-method
+  - articles/two-group
+  - articles/anova
+  - articles/continuous-association
+  - articles/covariate-adjustment

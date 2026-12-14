@@ -1,0 +1,43 @@
+---
+title: "Covariate-adjusted analysis"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+```
+
+The same bundled neuronal differentiation data and illustrative preprocessing are used throughout these tutorials. Left-shift imputation assumes low-abundance missingness; compare alternative preprocessing choices before drawing biological conclusions.
+
+## Model specification
+The bundled data do not establish a measured clinical covariate. To illustrate the interface only, create a synthetic numeric covariate. Do not interpret the adjusted results as biological evidence.
+
+```{r}
+set.seed(666)
+colData(se)$demo_covariate <- rnorm(ncol(se))
+colData(se)$day_numeric <- as.numeric(sub("^Day", "", as.character(colData(se)$differentiation_day)))
+a <- do_limma_binary(se, condition = "differentiation_day", control_group = "Day0", treatment_group = "Day28", covariates = "demo_covariate")
+b <- do_linear_model(se, predictor = "day_numeric", covariates = "demo_covariate")
+c <- do_anova(se, condition = "differentiation_day", covariates = "demo_covariate")
+head(a)
+head(b)
+head(c)
+plot_volcano(a, label_col = "PG.Genes", fdr_threshold = .05)
+```
+
+Replace the synthetic covariate with scientifically justified measured metadata in real studies. Check missing metadata, design rank, residual degrees of freedom and confounding. A full-rank design does not establish absence of confounding. Avoid adjusting for mediators or colliders without a causal rationale. The t-test and Spearman interfaces do not provide covariate adjustment.
+
+
+## Session information
+
+```{r}
+sessionInfo()
+```
