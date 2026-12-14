@@ -23,7 +23,7 @@ gse_kegg(
 
 - enrich_pvalue:
 
-  The p-value cutoff for enrichment. Defaults to 1 (no cutoff).
+  The BH-adjusted p-value cutoff. Defaults to 1 (no cutoff).
 
 - org:
 
@@ -38,3 +38,16 @@ gse_kegg(
 
 A gseKEGGResult object if the analysis is successful and finds enriched
 pathways, otherwise NULL.
+
+## Examples
+
+``` r
+# \donttest{
+genes <- sort(AnnotationDbi::keys(org.Hs.eg.db::org.Hs.eg.db,
+                                  keytype = "ENTREZID"))[seq_len(200)]
+ranks <- stats::setNames(seq(2, -2, length.out = 200), genes)
+withr::with_seed(17, gse_kegg(ranks)) # Requires internet access.
+#> Processing GSEA KEGG
+#> NULL
+# }
+```

@@ -8,10 +8,10 @@ relationships. This is a convenient wrapper function that first calls
 ## Usage
 
 ``` r
-plot_umap(object, condition = NA, neighbors = 15, ...)
+plot_umap(object, condition = NA, neighbors = 15, seed = NULL, ...)
 
 # S4 method for class 'SummarizedExperiment'
-plot_umap(object, condition, neighbors)
+plot_umap(object, condition = NA, neighbors = 15, seed = NULL, ...)
 ```
 
 ## Arguments
@@ -22,19 +22,21 @@ plot_umap(object, condition, neighbors)
 
 - condition:
 
-  A character string specifying the column name in the `condition` slot
-  to use for coloring the points. If `NULL` (the default), `get_umap`
-  will attempt to guess groups from sample names.
+  A character string specifying the column name in the `colData` to use
+  for coloring the points. If `NA` (the default), `get_umap` will
+  attempt to guess groups from sample names.
 
 - neighbors:
 
   The size of the local neighborhood for the UMAP calculation.
 
+- seed:
+
+  Optional non-negative integer seed passed to get_umap.
+
 - ...:
 
-  Additional arguments passed on to `get_umap`, and in turn to the
-  [`umap::umap`](https://rdrr.io/pkg/umap/man/umap.html) function (e.g.,
-  `min_dist`, `metric`).
+  Reserved; additional arguments are not supported.
 
 ## Value
 
@@ -47,12 +49,11 @@ the best results, as these are the best inputs for the wrapped
 `get_umap` function.
 
 **Important:** UMAP is a stochastic algorithm. For a reproducible plot,
-you **must set a seed** (e.g., `set.seed(123)`) *before* calling this
-function.
+you can supply seed = 666 or set.seed(666) before calling this function.
 
 This function requires the `umap` and `ggplot2` packages.
 
-## Functions
+## Methods (by class)
 
 - `plot_umap(SummarizedExperiment)`: Method for SummarizedExperiment
   objects.
@@ -72,7 +73,7 @@ if (requireNamespace("umap", quietly = TRUE)) {
   se <- create_se(raw_data)
 
   # For reproducible UMAP results, set a seed!
-  set.seed(42)
+  set.seed(666)
 
   # Generate the UMAP plot
   p <- plot_umap(se, neighbors = 3)
@@ -83,5 +84,5 @@ if (requireNamespace("umap", quietly = TRUE)) {
   }
 }
 #> `intensity_cols` not provided. Detecting numeric columns as intensity data.
-#> Warning: `sample_metadata` not provided. Generating a basic version from column names.
+#> `sample_metadata` not provided. Generating a basic version from column names.
 ```

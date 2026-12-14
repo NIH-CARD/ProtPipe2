@@ -53,7 +53,18 @@ compare_protein(
 
 A ggplot object.
 
-## Functions
+## Methods (by class)
 
 - `compare_protein(SummarizedExperiment)`: Method for
   SummarizedExperiment objects.
+
+## Examples
+
+``` r
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+#> `sample_metadata` not provided. Generating a basic version from column names.
+compare_protein(se, prot = "P1", prot_meta_col = "Protein")
+```

@@ -1,4 +1,4 @@
-# This function takes a data frame of proteomics data and its corresponding sample metadata to construct a SummarizedExperiment object. It handles detection of intensity columns, validation, and synchronization of metadata.
+# Create a SummarizedExperiment from Proteomics Data
 
 This function takes a data frame of proteomics data and its
 corresponding sample metadata to construct a SummarizedExperiment
@@ -43,6 +43,12 @@ create_se(
 
 A `SummarizedExperiment` object.
 
+## Details
+
+Sample identifiers are converted to unique, syntactically valid R names.
+Consequently, an identifier beginning with a number receives an `X`
+prefix (for example, `58` becomes `X58`).
+
 ## Examples
 
 ``` r
@@ -77,7 +83,7 @@ print(se)
 #> rownames: NULL
 #> rowData names(2): ProteinID Gene
 #> colnames(4): Sample_A_1 Sample_A_2 Sample_B_1 Sample_B_2
-#> colData names(1): Condition
+#> colData names(2): Condition base_condition
 SummarizedExperiment::assayNames(se)
 #> [1] "intensities"
 head(SummarizedExperiment::rowData(se))
@@ -88,13 +94,13 @@ head(SummarizedExperiment::rowData(se))
 #> 2      P01023         A2M
 #> 3      P10636       CALM1
 SummarizedExperiment::colData(se)
-#> DataFrame with 4 rows and 1 column
-#>              Condition
-#>            <character>
-#> Sample_A_1           A
-#> Sample_A_2           A
-#> Sample_B_1           B
-#> Sample_B_2           B
+#> DataFrame with 4 rows and 2 columns
+#>              Condition base_condition
+#>            <character>    <character>
+#> Sample_A_1           A       Sample_A
+#> Sample_A_2           A       Sample_A
+#> Sample_B_1           B       Sample_B
+#> Sample_B_2           B       Sample_B
 S4Vectors::metadata(se)
 #> $creation_method
 #> [1] "Unknown"

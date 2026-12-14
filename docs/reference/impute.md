@@ -1,4 +1,4 @@
-# Impute Missing Values with a Constant
+# Objects already recorded as log2 scaled in their processing history are returned unchanged. Negative or infinite values are not permitted when transforming linear-scale intensities. Impute Missing Values with a Constant
 
 Replaces all missing values (`NA` and `NaN`) in the numeric columns of
 the data with a single, user-specified constant.
@@ -40,7 +40,7 @@ raw_data <- data.frame(
 # Create a SummarizedExperiment object
 se <- create_se(raw_data)
 #> `intensity_cols` not provided. Detecting numeric columns as intensity data.
-#> Warning: `sample_metadata` not provided. Generating a basic version from column names.
+#> `sample_metadata` not provided. Generating a basic version from column names.
 
 # Impute the NA with 0
 imputed_obj <- impute(se, value = 0)

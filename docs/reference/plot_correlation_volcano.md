@@ -14,7 +14,7 @@ plot_correlation_volcano(
   rho_threshold = 0.35,
   fdr_threshold = 0.01,
   labelgene = NULL,
-  adj = T
+  adj = TRUE
 )
 ```
 
@@ -22,9 +22,8 @@ plot_correlation_volcano(
 
 - DT.original:
 
-  A data frame containing the differential expression results. It should
-  have columns `logFC` (log fold change) and `adj.P.Val` (adjusted
-  p-value).
+  A data frame containing the correlation results. It should have
+  columns `rho` and `adj.P.Val` (or `P.Value` when `adj = FALSE`).
 
 - label_col:
 
@@ -35,9 +34,9 @@ plot_correlation_volcano(
 - rho_threshold:
 
   A numeric value representing the threshold for rho (default is 0.35).
-  Genes with logFC greater than or equal to this value are labeled as
-  "UP", and genes with logFC less than or equal to the negative of this
-  value are labeled as "DOWN".
+  Features with rho greater than or equal to this value are labeled as
+  "Positive", and genes with logFC less than or equal to the negative of
+  this value are labeled as "Negative".
 
 - fdr_threshold:
 
@@ -52,9 +51,18 @@ plot_correlation_volcano(
 
 - adj:
 
-  A boolean. Set to true to use adj.P.val for the y axis (default) and
-  false to use P.value.
+  A boolean. Set to true to use adj.P.Val for the y axis (default) and
+  false to use P.Value. Zero p-values are bounded at the smallest
+  positive normal double for plotting only.
 
 ## Value
 
 A `ggplot2` object representing the volcano plot.
+
+## Examples
+
+``` r
+de <- data.frame(Genes = c("P1", "P2", "P3"),
+                 rho = c(0.8, -0.7, 0), adj.P.Val = c(0.001, 0.002, 0.5))
+plot_correlation_volcano(de)
+```

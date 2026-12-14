@@ -1,15 +1,15 @@
-# getting-started
+# Getting started with ProtPipe2
 
 ## Introduction
 
-The `ProtPipe` package provides downstream proteomics workflows based on
-`SummarizedExperiment`. This vignette uses a packaged example object so
-the analysis starts from a ready-to-use dataset rather than
+The `ProtPipe2` package provides downstream proteomics workflows based
+on `SummarizedExperiment`. This vignette uses a packaged example object
+so the analysis starts from a ready-to-use dataset rather than
 reconstructing the object from raw files.
 
 ## Setup and Data Loading
 
-First, we load the `ProtPipe` package.
+First, we load the `ProtPipe2` package.
 
 ``` r
 
@@ -142,10 +142,25 @@ ProtPipe2::plot_correlation_heatmap(se)
 
 ![](getting-started_files/figure-html/correlation-heatmap-1.png)
 
+### Coefficient of variation (MS)
+
+Calculate CV (100 × SD / mean) on observed linear-scale intensities
+before log2 transformation and imputation. Technical replicates assess
+precision; biological replicates also include biological variability.
+Features with fewer than two observed values have undefined CV (NA).
+
+``` r
+
+ProtPipe2::plot_CVs(se, condition = "differentiation_day")
+```
+
+![](getting-started_files/figure-html/cv-1.png)
+
 ## Data Pre-processing
 
-`ProtPipe` includes functions for common pre-processing steps like
-normalization and imputation.
+`ProtPipe2` includes functions for common pre-processing steps like
+normalization and imputation. Each operation records its name,
+parameters, and details in `metadata(se)$processing_log`.
 
 ### Normalization
 
@@ -162,24 +177,68 @@ ProtPipe2::plot_pg_intensities(se_normalized)
 
 ![](getting-started_files/figure-html/normalization-1.png)
 
-### Imputation
+### Transformation
 
-Missing values must be handled before many downstream analyses. We will
-use the “down-shifted normal” (Perseus-like) imputation method. As this
-is a stochastic method, we set a seed for reproducibility.
+Downstream multivariate and differential analyses use log2-scale
+abundance. For linear-scale inputs, transform once after optional
+normalization. Olink NPX is already log2 scaled and must not be
+transformed again.
 
 ``` r
 
-set.seed(123) # Set a seed for reproducible imputation
-se_imputed <- ProtPipe2::impute_left_dist(se_normalized)
+se_log2 <- ProtPipe2::log2_transform(se_normalized)
+```
 
-# The object should no longer have missing values
+### Imputation
+
+Missing values must be handled before many downstream analyses. For this
+DIA example, we use sample-wise down-shifted normal imputation (the
+default), assuming missingness is primarily due to low abundance. This
+assumption is not universal and should not be automatically applied to
+Olink or SomaScan. Set a seed for reproducibility. Use
+`method = "protein"` to reproduce the previous default. Both methods
+leave entirely missing features unresolved. If no log2 step is recorded,
+[`impute_left_dist()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_left_dist.md)
+assumes linear intensities and automatically applies `log2(x + 1)` with
+a message. Externally log2-scaled inputs must be marked in the
+processing history before calling it. Unresolved missing values must be
+checked before downstream analysis.
+
+``` r
+
+se_imputed <- ProtPipe2::impute_left_dist(se_log2, seed = 123, method = "sample")
+
+# Check for unresolved missing values before downstream analysis
 any(is.na(assay(se_imputed)))
 #> [1] FALSE
 
 # Create a preprocessing report 
-report <- generate_preprocessing_report(se_imputed)
+report <- tempfile(fileext = ".md")
+tryCatch({
+  generate_preprocessing_report(se_imputed, output_file = report)
+}, finally = unlink(report))
 ```
+
+### Exporting a reproducible analysis bundle
+
+The same analysis object used by the Shiny app can be exported for local
+inspection or reuse. The bundle includes the processed abundance matrix,
+feature and sample annotations, an ordered Markdown processing report,
+and the complete `SummarizedExperiment` object.
+
+``` r
+
+out_dir <- tempfile("protpipe-export-")
+dir.create(out_dir)
+tryCatch({
+  export_protpipe_results(se_imputed, output_dir = out_dir)
+}, finally = unlink(out_dir, recursive = TRUE))
+```
+
+For Olink and SomaScan imports, detection filtering preserves the
+reported NPX or RFU values. Subsequent preprocessing may change the
+exported abundance matrix. Platform-aware detection information remains
+in the object’s separate `detected` assay.
 
 ## Downstream Analysis and Visualization
 
@@ -193,7 +252,7 @@ in the data and assessing sample clustering.
 
 ``` r
 
-# The plot_pca function is a convenient wrapper that calculates and plots the results
+# The plot_PCs function is a convenient wrapper that calculates and plots the results
 ProtPipe2::plot_PCs(se_imputed, condition = "differentiation_day") +
   labs(title = "PCA by time point")
 ```
@@ -206,8 +265,8 @@ Lets plot a UMAP.
 
 ``` r
 
-# The plot_pca function is a convenient wrapper that calculates and plots the results
-ProtPipe2::plot_umap(se_imputed, condition = "differentiation_day", neighbors = 6) +
+# plot_umap calculates the embedding and returns a ggplot object.
+ProtPipe2::plot_umap(se_imputed, condition = "differentiation_day", neighbors = 6, seed = 123) +
   labs(title = "UMAP by time point")
 ```
 
@@ -216,7 +275,11 @@ ProtPipe2::plot_umap(se_imputed, condition = "differentiation_day", neighbors = 
 ### Differential Expression
 
 To illustrate a simple two-group comparison, we compare Day 28 and Day 0
-directly with limma.
+directly with limma. For adjusted analyses, supply covariate column
+names through `covariates`. Inspect confounding with
+[`diagnose_batch()`](https://nih-card.github.io/ProtPipe2/docs/reference/diagnose_batch.md)
+before batch correction; completely confounded effects cannot be
+separated.
 
 ``` r
 
@@ -238,7 +301,12 @@ ProtPipe2::plot_volcano(
 ### Pathway Analysis
 
 We can perform a simple Gene Ontology enrichment analysis on the
-differential expression results.
+differential expression results. UniProt-first mapping retains
+protein-level results and excludes unresolved mappings only from
+enrichment. ORA uses unique valid tested mapped genes as its universe;
+GSEA uses median finite effects per gene. BH-adjusted P-values determine
+enrichment significance. Imputation choice and gene-level aggregation
+can change pathway conclusions.
 
 ``` r
 
@@ -249,10 +317,13 @@ pathways <- ProtPipe2::enrich_pathways(
   run_gsea = FALSE,
   run_kegg = FALSE
 )
+#> Processing GO
+#> Processing GO
 
 pathways$plots$ora_up_dotplot
-#> NULL
 ```
+
+![](getting-started_files/figure-html/pathway-analysis-1.png)
 
 ### Protein Expression Heatmap
 
@@ -295,7 +366,85 @@ ProtPipe2::plot_proteomics_heatmap(
 
 ## Conclusion
 
-This vignette demonstrated a complete ProtPipe workflow starting from a
+This vignette demonstrated a complete ProtPipe2 workflow starting from a
 packaged `SummarizedExperiment`. The same pattern extends to
 user-supplied objects constructed with
 [`create_se()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se.md).
+
+## Session information
+
+``` r
+
+sessionInfo()
+#> R version 4.6.2 (2026-10-29)
+#> Platform: x86_64-pc-linux-gnu
+#> Running under: Ubuntu 26.04.1 LTS
+#> 
+#> Matrix products: default
+#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+#> 
+#> locale:
+#>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+#>  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+#>  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+#> [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+#> 
+#> time zone: UTC
+#> tzcode source: system (glibc)
+#> 
+#> attached base packages:
+#> [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+#> [8] base     
+#> 
+#> other attached packages:
+#>  [1] ggplot2_4.0.5               SummarizedExperiment_1.42.0
+#>  [3] Biobase_2.72.0              GenomicRanges_1.64.0       
+#>  [5] Seqinfo_1.2.0               IRanges_2.46.0             
+#>  [7] S4Vectors_0.50.3            BiocGenerics_0.58.1        
+#>  [9] generics_0.1.4              MatrixGenerics_1.24.0      
+#> [11] matrixStats_1.5.0           ProtPipe2_0.99.0           
+#> 
+#> loaded via a namespace (and not attached):
+#>   [1] RColorBrewer_1.1-3      jsonlite_2.0.0          tidydr_0.0.7           
+#>   [4] umap_0.2.10.0           magrittr_2.0.5          ggtangle_0.1.6         
+#>   [7] farver_2.1.2            rmarkdown_2.32          fs_2.1.0               
+#>  [10] ragg_1.6.0              vctrs_0.7.4             memoise_2.0.1          
+#>  [13] ggtree_4.2.1            askpass_1.2.1           htmltools_0.5.9        
+#>  [16] S4Arrays_1.12.1         SparseArray_1.12.3      gridGraphics_0.5-1     
+#>  [19] sass_0.5.0              bslib_0.12.0            htmlwidgets_1.6.4      
+#>  [22] desc_1.4.3              plyr_1.8.9              httr2_1.3.0            
+#>  [25] cachem_1.1.0            igraph_2.3.4            lifecycle_1.0.5        
+#>  [28] pkgconfig_2.0.3         gson_0.2.2              Matrix_1.7-6           
+#>  [31] R6_2.6.1                fastmap_1.2.0           digest_0.6.39          
+#>  [34] aplot_0.3.2             enrichplot_1.32.1       ggnewscale_0.5.2       
+#>  [37] patchwork_1.3.2         AnnotationDbi_1.74.0    aisdk_1.4.12           
+#>  [40] ps_1.9.3                RSpectra_0.16-2         textshaping_1.1.0      
+#>  [43] RSQLite_3.54.1          org.Hs.eg.db_3.23.1     labeling_0.4.3         
+#>  [46] httr_1.4.9              polyclip_1.10-7         abind_1.4-8            
+#>  [49] compiler_4.6.2          bit64_4.8.6             fontquiver_0.2.1       
+#>  [52] withr_3.0.3             S7_1.0.1                DBI_1.4.0              
+#>  [55] ggforce_0.6.0           MASS_7.3-66             openssl_3.0.0          
+#>  [58] DelayedArray_0.38.2     tools_4.6.2             otel_0.3.0             
+#>  [61] ape_5.8-1               scatterpie_0.2.6        glue_1.8.1             
+#>  [64] callr_3.8.0             nlme_3.1-171            GOSemSim_2.38.3        
+#>  [67] grid_4.6.2              cluster_2.1.8.3         reshape2_1.4.5         
+#>  [70] gtable_0.3.6            tidyr_1.3.2             data.table_1.18.6.1    
+#>  [73] XVector_0.52.0          ggrepel_0.9.8           pillar_1.11.1          
+#>  [76] stringr_1.6.0           yulab.utils_0.2.7       limma_3.68.5           
+#>  [79] splines_4.6.2           tweenr_2.0.3            dplyr_1.2.1            
+#>  [82] treeio_1.36.1           lattice_0.23-1          bit_4.6.0              
+#>  [85] tidyselect_1.2.1        fontLiberation_0.1.0    GO.db_3.23.1           
+#>  [88] Biostrings_2.80.2       knitr_1.52              fontBitstreamVera_0.1.1
+#>  [91] xfun_0.63               statmod_1.5.2           stringi_1.8.9          
+#>  [94] lazyeval_0.2.3          ggfun_0.2.3             yaml_2.3.12            
+#>  [97] evaluate_1.0.5          qvalue_2.44.0           gdtools_0.6.0          
+#> [100] tibble_3.3.1            ggplotify_0.1.4         cli_3.6.6              
+#> [103] reticulate_1.47.0       systemfonts_1.3.6       processx_3.10.0        
+#> [106] jquerylib_0.1.4         Rcpp_1.1.2              png_0.1-9              
+#> [109] parallel_4.6.2          pkgdown_2.2.1           blob_1.3.0             
+#> [112] clusterProfiler_4.20.3  DOSE_4.6.0              tidytree_0.5.0         
+#> [115] ggiraph_0.9.9           enrichit_0.2.8          scales_1.4.0           
+#> [118] purrr_1.2.2             crayon_1.5.3            rlang_1.3.0            
+#> [121] KEGGREST_1.52.2
+```

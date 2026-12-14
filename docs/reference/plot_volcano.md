@@ -15,7 +15,7 @@ plot_volcano(
   lfc_threshold = 1,
   fdr_threshold = 0.01,
   labelgene = NULL,
-  adj = T
+  adj = TRUE
 )
 ```
 
@@ -54,8 +54,17 @@ plot_volcano(
 - adj:
 
   A boolean. Set to true to use adj.P.val for the y axis (default) and
-  false to use P.value.
+  false to use P.value. Zero p-values are bounded at the smallest
+  positive normal double for plotting only.
 
 ## Value
 
 A `ggplot2` object representing the volcano plot.
+
+## Examples
+
+``` r
+de <- data.frame(Genes = c("P1", "P2", "P3"),
+                 logFC = c(2, -2, 0), adj.P.Val = c(0.001, 0.002, 0.5))
+plot_volcano(de)
+```

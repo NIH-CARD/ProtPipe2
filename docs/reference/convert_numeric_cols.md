@@ -23,3 +23,11 @@ convert_numeric_cols(df)
 
 The input data frame, with any eligible character columns converted to
 the numeric class.
+
+## Examples
+
+``` r
+convert_numeric_cols(data.frame(Protein = "P1", A_1 = "10"))
+#>   Protein A_1
+#> 1      P1  10
+```

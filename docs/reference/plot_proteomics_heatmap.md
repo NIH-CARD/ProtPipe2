@@ -79,7 +79,18 @@ plot_proteomics_heatmap(
 
 A `ggplot` object representing the heatmap.
 
-## Functions
+## Methods (by class)
 
 - `plot_proteomics_heatmap(SummarizedExperiment)`: Method for
   SummarizedExperiment objects.
+
+## Examples
+
+``` r
+dat <- data.frame(Protein = c("P1", "P2", "P3"),
+                  A_1 = c(10, 20, 35), A_2 = c(12, 25, 30),
+                  B_1 = c(20, 18, 40), B_2 = c(24, 15, 45))
+se <- create_se(dat, intensity_cols = 2:5)
+#> `sample_metadata` not provided. Generating a basic version from column names.
+plot_proteomics_heatmap(se, protmeta_col = "Protein", genes = c("P1", "P2"))
+```

@@ -53,7 +53,7 @@ cause an error. For meaningful biological results, it is highly
 recommended to use data that has been log-transformed and normalized
 before clustering.
 
-## Functions
+## Methods (by class)
 
 - `plot_hierarchical_cluster(SummarizedExperiment)`: Method for
   SummarizedExperiment objects.
@@ -71,7 +71,7 @@ raw_data <- data.frame(
 )
 se <- create_se(raw_data)
 #> `intensity_cols` not provided. Detecting numeric columns as intensity data.
-#> Warning: `sample_metadata` not provided. Generating a basic version from column names.
+#> `sample_metadata` not provided. Generating a basic version from column names.
 
 # Run with default methods. We expect A/B and C/D to cluster together.
 p1 <- plot_hierarchical_cluster(se)

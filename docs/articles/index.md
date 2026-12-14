@@ -1,7 +1,11 @@
 # Articles
 
-### All vignettes
+### Scientific guidance
 
-- [getting-started](https://nih-card.github.io/ProtPipe2/docs/articles/getting-started.md):
-- [Running the protpipe Shiny
-  Application](https://nih-card.github.io/ProtPipe2/docs/articles/running-shiny-locally.md):
+- [Analysis overview and scientific
+  considerations](https://nih-card.github.io/ProtPipe2/docs/articles/analysis-overview.md):
+
+### Workflows
+
+- [Getting started with
+  ProtPipe2](https://nih-card.github.io/ProtPipe2/docs/articles/getting-started.md):

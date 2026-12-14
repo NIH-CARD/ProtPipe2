@@ -1,7 +1,10 @@
-# ProtPipe2: proteomics analysis tool
+# ProtPipe2: Multiplatform Downstream Proteomics Analysis
 
-Reproducible workflows for downstream proteomics analysis. All exported
-functions accept and return `SummarizedExperiment` objects.
+Reproducible workflows for downstream analysis of processed
+mass-spectrometry, Olink NPX, and SomaScan ADAT proteomics data. All
+exported analysis functions use `SummarizedExperiment` objects,
+retaining platform-aware detection information and the ordered
+processing history.
 
 ## Imported accessors
 
@@ -20,12 +23,16 @@ Useful links:
 
 - <https://nih-card.github.io/ProtPipe2/>
 
+- <https://github.com/nih-card/ProtPipe2>
+
+- Report bugs at <https://github.com/nih-card/ProtPipe2/issues>
+
 ## Author
 
-**Maintainer**: Jacob Epstein <jacobepstein02@gmail.com>
-([ORCID](https://orcid.org/0009-0003-7979-3532))
+**Maintainer**: Ziyi Li <happyliziyi@gmail.com>
 
 Authors:
 
+- Ziyi Li <happyliziyi@gmail.com>
+
 - Jacob Epstein <jacobepstein02@gmail.com>
-  ([ORCID](https://orcid.org/0009-0003-7979-3532))

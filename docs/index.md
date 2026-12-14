@@ -1,83 +1,77 @@
 # ProtPipe2
 
+![Version](https://img.shields.io/badge/version-0.99.0-blue)![License](https://img.shields.io/badge/license-MIT-green)![R](https://img.shields.io/badge/R-%3E%3D%204.6-blue)
+
+## Overview
+
+ProtPipe2 provides reproducible downstream proteomics analysis for
+processed mass spectrometry, Olink NPX and SomaScan ADAT data through a
+unified `SummarizedExperiment` workflow. It supports quality control,
+preprocessing, statistical comparisons, pathway enrichment and
+visualization, with an accompanying Shiny interface.
+
 ![](reference/figures/graphical_abstract.png)
 
-ProtPipe2 provides reproducible workflows for downstream proteomics
-analysis through the ProtPipe R package and a Shiny interface. The
-package supports data import into `SummarizedExperiment`, quality
-control, filtering, normalization, imputation, batch correction,
-dimensionality reduction, clustering, differential intensity analysis,
-pathway analysis, and abundance profiling. For a no-code interface, use
-our web application which you can launch from
-[here](https://nih-card.github.io/ProtPipe2/)
-
 ## Installation
+
+Requires R \>= 4.6.0. Install the development version from GitHub:
 
 ``` r
 
 if (!requireNamespace("pak", quietly = TRUE)) {
-  install.packages("pak", repos = "https://cran.rstudio.com")
+  install.packages("pak")
 }
-pak::pak("NIH-CARD/ProtPipe2", dependencies = TRUE)
-library(ProtPipe2)
+pak::pak("NIH-CARD/ProtPipe2")
 ```
 
-If the installation step fails on a Bioconductor dependency, install
-`BiocManager` and retry after installing the missing package:
+For optional platform importers and analysis methods, see the package
+dependencies:
 
 ``` r
 
-install.packages("BiocManager", repos = "https://cran.rstudio.com")
-BiocManager::install("<missing-package>")
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
+}
+BiocManager::install(c("OlinkAnalyze", "SomaDataIO"))
 ```
 
-## Quick start with bundled example data
+ProtPipe2 is not yet released on Bioconductor.
+
+## Quick start
 
 ``` r
 
 library(ProtPipe2)
-library(SummarizedExperiment)
-
-data("neuron_differentiation_intensities")
-data("neuron_differentiation_metadata")
-data("ipsc_stem_cell_genes")
-
-# 1. Create a SummarizedExperiment from the bundled tables
-
-se <- ProtPipe2::create_se(
-  data = neuron_differentiation_intensities,
-  sample_metadata = neuron_differentiation_metadata,
-  creation_method = "bundled neuron differentiation example"
-)
-
-# 2. Plot protein group counts
-ProtPipe2::plot_pg_counts(se, condition = "differentiation_day")
-
-# Prepare the object for PCA, limma, and heatmaps
-se_ready <- se |>
-  ProtPipe2::median_normalize() |>
-  ProtPipe2::impute_left_dist()
-
-# 3. Plot PCA
-ProtPipe2::plot_PCs(se_ready, condition = "differentiation_day")
-
-# 4. Run limma differential expression (day 28 vs day 0)
-de_day0_vs_day28 <- ProtPipe2::do_limma_binary(
-  se_ready,
-  condition = "differentiation_day",
-  control_group = "day_0",
-  treatment_group = "day_28"
-)
-ProtPipe2::plot_volcano(de_day0_vs_day28, label_col = "PG.Genes")
-
-# 5. Plot a heatmap using bundled iPSC stem cell markers
-p<-ProtPipe2::plot_proteomics_heatmap(
-  se_ready,
-  protmeta_col = "PG.Genes",
-  genes = ipsc_stem_cell_genes$Gene,
-  condition = "differentiation_day",
-  cluster_rows = TRUE,
-  cluster_cols = FALSE,
-  title = "Stem cell markers across differentiation"
-)
+se <- load_example_data("ms")
+se
+plot_pg_counts(se)
 ```
+
+## Documentation and workflows
+
+- [Getting
+  started](https://nih-card.github.io/ProtPipe2/articles/getting-started.html):
+  a complete example analysis using bundled MS data.
+- [Analysis
+  overview](https://nih-card.github.io/ProtPipe2/articles/analysis-overview.html):
+  platform-specific detection, missingness, statistical models and
+  pathway interpretation.
+- [Function
+  reference](https://nih-card.github.io/ProtPipe2/reference/index.html):
+  arguments, return values and examples.
+- [Documentation website](https://nih-card.github.io/ProtPipe2/):
+  tutorials and Shiny access information.
+
+## Citation
+
+For the original ProtPipe methodology, cite Li et al.,
+[ProtPipe](https://doi.org/10.1093/gpbjnl/qzae083). A dedicated
+ProtPipe2 manuscript citation will be added when available.
+
+## License and support
+
+MIT license. Report software issues through [GitHub
+Issues](https://github.com/nih-card/ProtPipe2/issues).
+
+Contact [Ziyi Li](mailto:happyliziyi@gmail.com) or [Jacob
+Epstein](mailto:jacobepstein02@gmail.com).

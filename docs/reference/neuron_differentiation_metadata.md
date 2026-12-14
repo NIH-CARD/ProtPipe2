@@ -7,7 +7,7 @@ differentiation day labels used with
 ## Usage
 
 ``` r
-neuron_differentiation_metadata
+data(neuron_differentiation_metadata)
 ```
 
 ## Format
@@ -26,4 +26,28 @@ A data frame with 42 rows and 2 columns:
 
 ## Source
 
-`EXAMPLES/basic_example_data/iPSC.csv`
+Laboratory-generated neuronal differentiation proteomics data described
+by Reilly et al. (2023). Original example input:
+`EXAMPLES/basic_example_data/iPSC.csv`.
+
+## References
+
+Reilly L, Lara E, Ramos D, Li Z, et al. (2023). A fully automated
+FAIMS-DIA mass spectrometry-based proteomic pipeline. Cell Reports
+Methods, 3(10), 100593.
+[doi:10.1016/j.crmeth.2023.100593](https://doi.org/10.1016/j.crmeth.2023.100593)
+.
+
+## Examples
+
+``` r
+data(neuron_differentiation_metadata)
+head(neuron_differentiation_metadata)
+#>                     SampleID differentiation_day
+#> 1 [1] Day0_1.raw.PG.Quantity               day_0
+#> 2 [2] Day0_2.raw.PG.Quantity               day_0
+#> 3 [3] Day0_3.raw.PG.Quantity               day_0
+#> 4 [4] Day0_4.raw.PG.Quantity               day_0
+#> 5 [5] Day0_5.raw.PG.Quantity               day_0
+#> 6 [6] Day0_6.raw.PG.Quantity               day_0
+```

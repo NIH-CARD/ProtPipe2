@@ -1,146 +1,157 @@
 # ProtPipe2
 
+![Version](https://img.shields.io/badge/version-0.99.0-blue)![License](https://img.shields.io/badge/license-MIT-green)![R](https://img.shields.io/badge/R-%3E%3D%204.6-blue)
+
+## Overview
+
+ProtPipe2 provides reproducible downstream proteomics analysis for
+processed mass spectrometry, Olink NPX and SomaScan ADAT data through a
+unified `SummarizedExperiment` workflow. It supports quality control,
+preprocessing, statistical comparisons, pathway enrichment and
+visualization, with an accompanying Shiny interface.
+
 ![](reference/figures/graphical_abstract.png)
 
-ProtPipe2 provides reproducible workflows for downstream proteomics
-analysis through the ProtPipe R package and a Shiny interface. The
-package supports data import into `SummarizedExperiment`, quality
-control, filtering, normalization, imputation, batch correction,
-dimensionality reduction, clustering, differential intensity analysis,
-pathway analysis, and abundance profiling. For a no-code interface, use
-our web application which you can launch from
-[here](https://nih-card.github.io/ProtPipe2/)
-
 ## Installation
+
+Requires R \>= 4.6.0. Install the development version from GitHub:
 
 ``` r
 
 if (!requireNamespace("pak", quietly = TRUE)) {
-  install.packages("pak", repos = "https://cran.rstudio.com")
+  install.packages("pak")
 }
-pak::pak("NIH-CARD/ProtPipe2", dependencies = TRUE)
-library(ProtPipe2)
+pak::pak("NIH-CARD/ProtPipe2")
 ```
 
-If the installation step fails on a Bioconductor dependency, install
-`BiocManager` and retry after installing the missing package:
+For optional platform importers and analysis methods, see the package
+dependencies:
 
 ``` r
 
-install.packages("BiocManager", repos = "https://cran.rstudio.com")
-BiocManager::install("<missing-package>")
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
+}
+BiocManager::install(c("OlinkAnalyze", "SomaDataIO"))
 ```
 
-## Quick start with bundled example data
+ProtPipe2 is not yet released on Bioconductor.
+
+## Quick start
 
 ``` r
 
 library(ProtPipe2)
-library(SummarizedExperiment)
-
-data("neuron_differentiation_intensities")
-data("neuron_differentiation_metadata")
-data("ipsc_stem_cell_genes")
-
-# 1. Create a SummarizedExperiment from the bundled tables
-
-se <- ProtPipe2::create_se(
-  data = neuron_differentiation_intensities,
-  sample_metadata = neuron_differentiation_metadata,
-  creation_method = "bundled neuron differentiation example"
-)
-
-# 2. Plot protein group counts
-ProtPipe2::plot_pg_counts(se, condition = "differentiation_day")
-
-# Prepare the object for PCA, limma, and heatmaps
-se_ready <- se |>
-  ProtPipe2::median_normalize() |>
-  ProtPipe2::impute_left_dist()
-
-# 3. Plot PCA
-ProtPipe2::plot_PCs(se_ready, condition = "differentiation_day")
-
-# 4. Run limma differential expression (day 28 vs day 0)
-de_day0_vs_day28 <- ProtPipe2::do_limma_binary(
-  se_ready,
-  condition = "differentiation_day",
-  control_group = "day_0",
-  treatment_group = "day_28"
-)
-ProtPipe2::plot_volcano(de_day0_vs_day28, label_col = "PG.Genes")
-
-# 5. Plot a heatmap using bundled iPSC stem cell markers
-p<-ProtPipe2::plot_proteomics_heatmap(
-  se_ready,
-  protmeta_col = "PG.Genes",
-  genes = ipsc_stem_cell_genes$Gene,
-  condition = "differentiation_day",
-  cluster_rows = TRUE,
-  cluster_cols = FALSE,
-  title = "Stem cell markers across differentiation"
-)
+se <- load_example_data("ms")
+se
+plot_pg_counts(se)
 ```
+
+## Documentation and workflows
+
+- [Getting
+  started](https://nih-card.github.io/ProtPipe2/articles/getting-started.html):
+  a complete example analysis using bundled MS data.
+- [Analysis
+  overview](https://nih-card.github.io/ProtPipe2/articles/analysis-overview.html):
+  platform-specific detection, missingness, statistical models and
+  pathway interpretation.
+- [Function
+  reference](https://nih-card.github.io/ProtPipe2/reference/index.html):
+  arguments, return values and examples.
+- [Documentation website](https://nih-card.github.io/ProtPipe2/):
+  tutorials and Shiny access information.
+
+## Citation
+
+For the original ProtPipe methodology, cite Li et al.,
+[ProtPipe](https://doi.org/10.1093/gpbjnl/qzae083). A dedicated
+ProtPipe2 manuscript citation will be added when available.
+
+## License and support
+
+MIT license. Report software issues through [GitHub
+Issues](https://github.com/nih-card/ProtPipe2/issues).
+
+Contact [Ziyi Li](mailto:happyliziyi@gmail.com) or [Jacob
+Epstein](mailto:jacobepstein02@gmail.com).
 
 # Package index
 
-## Input
+## All functions
 
-- [`protpipe_example_se`](https://nih-card.github.io/ProtPipe2/docs/reference/protpipe_example_se.md)
-  : Example SummarizedExperiment for ProtPipe workflows
-- [`neuron_differentiation_intensities`](https://nih-card.github.io/ProtPipe2/docs/reference/neuron_differentiation_intensities.md)
-  : Bundled intensity table for the neuron differentiation example
-- [`neuron_differentiation_metadata`](https://nih-card.github.io/ProtPipe2/docs/reference/neuron_differentiation_metadata.md)
-  : Bundled sample metadata for the neuron differentiation example
-- [`ipsc_stem_cell_genes`](https://nih-card.github.io/ProtPipe2/docs/reference/ipsc_stem_cell_genes.md)
-  : Bundled iPSC stem cell marker genes
-- [`create_se()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se.md)
-  : This function takes a data frame of proteomics data and its
-  corresponding sample metadata to construct a SummarizedExperiment
-  object. It handles detection of intensity columns, validation, and
-  synchronization of metadata.
-- [`create_se_from_olink()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se_from_olink.md)
-  : Create a SummarizedExperiment Object from Olink NPX Data
-- [`create_se_from_soma()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se_from_soma.md)
-  : Create a SummarizedExperiment Object from SomaScan Data
-- [`detect_intensity_cols()`](https://nih-card.github.io/ProtPipe2/docs/reference/detect_intensity_cols.md)
-  : Identify Numeric Columns by Index
-- [`convert_numeric_cols()`](https://nih-card.github.io/ProtPipe2/docs/reference/convert_numeric_cols.md)
-  : Safely Convert Character Columns to Numeric Type
-- [`olink_all_output()`](https://nih-card.github.io/ProtPipe2/docs/reference/olink_all_output.md)
-  : Format Olink NPX Data into Data and Condition Tables
-- [`soma_all_output()`](https://nih-card.github.io/ProtPipe2/docs/reference/soma_all_output.md)
-  : format soma adat into data and condition dataframes
-- [`run_protpipe_shiny()`](https://nih-card.github.io/ProtPipe2/docs/reference/run_protpipe_shiny.md)
-  : Run the protpipe Shiny App
+- [`add_entrez()`](https://nih-card.github.io/ProtPipe2/docs/reference/add_entrez.md)
+  : Add Entrez Gene IDs to a Data Frame
 
-## Quality Control
-
-- [`get_pg_counts()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_pg_counts.md)
-  : Get Protein Group Counts Per Sample
-- [`plot_pg_counts()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_pg_counts.md)
-  : Plot Protein Group Counts
-- [`plot_pg_intensities()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_pg_intensities.md)
-  : Plot Boxplots of Sample Intensity Distributions
-- [`get_CVs()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_CVs.md)
-  : Calculate Coefficient of Variation (CV) for Protein Groups
-- [`plot_CVs()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_CVs.md)
-  : Plot Coefficient of Variation (CV) Distributions
-- [`get_sample_correlation()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_sample_correlation.md)
-  : Calculate Pairwise Sample Correlations
-- [`plot_correlation_heatmap()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_correlation_heatmap.md)
-  : Plot a Sample Correlation Heatmap
-
-## Pre-Processing
-
-- [`lod_filter()`](https://nih-card.github.io/ProtPipe2/docs/reference/lod_filter.md)
-  : Filter Assay Based on Limit of Detection (LOD)
-
-- [`apply_min_intenisty()`](https://nih-card.github.io/ProtPipe2/docs/reference/apply_min_intenisty.md)
+- [`apply_min_intensity()`](https://nih-card.github.io/ProtPipe2/docs/reference/apply_min_intensity.md)
   : Apply Limit of Detection Threshold
 
-- [`filter_unique_proteins()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_unique_proteins.md)
-  : Removes duplicate analytes
+- [`batch_correct()`](https://nih-card.github.io/ProtPipe2/docs/reference/batch_correct.md)
+  : Correct for Batch Effects
+
+- [`compare_batch_pca()`](https://nih-card.github.io/ProtPipe2/docs/reference/compare_batch_pca.md)
+  : Compare PCA Before and After Batch Correction
+
+- [`compare_protein()`](https://nih-card.github.io/ProtPipe2/docs/reference/compare_protein.md)
+  : Creates a ggplot bar chart comparing the intensity of a single
+  protein either across all samples or grouped by a condition.
+
+- [`convert_numeric_cols()`](https://nih-card.github.io/ProtPipe2/docs/reference/convert_numeric_cols.md)
+  : Safely Convert Character Columns to Numeric Type
+
+- [`create_se()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se.md)
+  : Create a SummarizedExperiment from Proteomics Data
+
+- [`create_se_from_olink()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se_from_olink.md)
+  : Create a SummarizedExperiment Object from Olink NPX Data
+
+- [`create_se_from_soma()`](https://nih-card.github.io/ProtPipe2/docs/reference/create_se_from_soma.md)
+  : Create a SummarizedExperiment Object from SomaScan Data
+
+- [`detect_proteomics_platform()`](https://nih-card.github.io/ProtPipe2/docs/reference/detect_proteomics_platform.md)
+  : Detect the Proteomics Platform for an Input File
+
+- [`diagnose_batch()`](https://nih-card.github.io/ProtPipe2/docs/reference/diagnose_batch.md)
+  : Diagnose Batch and Covariate Associations Before Correction
+
+- [`do_anova()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_anova.md)
+  : Perform ANOVA-style differential expression across multiple groups
+
+- [`do_comparison_continuous()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_comparison_continuous.md)
+  : Calculate per-protein Spearman correlations
+
+- [`do_limma_binary()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_limma_binary.md)
+  : Perform limma differential expression on a SummarizedExperiment
+
+- [`do_linear_model()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_linear_model.md)
+  : Fit Covariate-adjusted Per-protein Linear Models
+
+- [`do_t_test_binary()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_t_test_binary.md)
+  : Perform t-test differential expression on a SummarizedExperiment
+
+- [`enrich_go()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_go.md)
+  : Perform Gene Ontology (GO) Over-Representation Analysis (ORA)
+
+- [`enrich_kegg()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_kegg.md)
+  : Perform KEGG Over-Representation Analysis (ORA)
+
+- [`enrich_pathways()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_pathways.md)
+  : Perform Comprehensive GO and KEGG Pathway Enrichment Analysis
+
+- [`enrich_terms()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_terms.md)
+  : Run Over-Representation Analysis for Custom Gene Sets
+
+- [`exclude_samples()`](https://nih-card.github.io/ProtPipe2/docs/reference/exclude_samples.md)
+  : Exclude Selected Samples
+
+- [`export_protpipe_results()`](https://nih-card.github.io/ProtPipe2/docs/reference/export_protpipe_results.md)
+  : Export a Reproducible ProtPipe2 Analysis Bundle
+
+- [`filter_by_detection_rate()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_by_detection_rate.md)
+  : Filter Features and Samples by Detection Rate
+
+- [`filter_outlier_samples()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_outlier_samples.md)
+  : Filter Outlier Samples Based on Protein Counts
 
 - [`filter_overlap()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_overlap.md)
   :
@@ -151,14 +162,78 @@ p<-ProtPipe2::plot_proteomics_heatmap(
 - [`filter_proteins_by_percent()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_proteins_by_percent.md)
   : Filter Proteins by Percentage of Valid Values
 
-- [`filter_outlier_samples()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_outlier_samples.md)
-  : Filter Outlier Samples Based on Protein Counts
+- [`filter_unique_proteins()`](https://nih-card.github.io/ProtPipe2/docs/reference/filter_unique_proteins.md)
+  : Removes duplicate analytes
+
+- [`generate_preprocessing_report()`](https://nih-card.github.io/ProtPipe2/docs/reference/generate_preprocessing_report.md)
+  : Generate Markdown Report of Preprocessing Steps
+
+- [`get_CVs()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_CVs.md)
+  : Calculate Coefficient of Variation (CV) for Protein Groups
+
+- [`get_PCs()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_PCs.md)
+  : Calculate Principal Components Analysis (PCA)
+
+- [`get_detection_rates()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_detection_rates.md)
+  : Calculate Feature- and Sample-Level Detection Rates
+
+- [`get_pg_counts()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_pg_counts.md)
+  : Get Protein Group Counts Per Sample
+
+- [`get_sample_correlation()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_sample_correlation.md)
+  : Calculate Pairwise Sample Correlations
+
+- [`get_umap()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_umap.md)
+  : Calculate UMAP Dimensionality Reduction
+
+- [`gse_go()`](https://nih-card.github.io/ProtPipe2/docs/reference/gse_go.md)
+  : Perform Gene Ontology (GO) Gene Set Enrichment Analysis (GSEA)
+
+- [`gse_kegg()`](https://nih-card.github.io/ProtPipe2/docs/reference/gse_kegg.md)
+  : Perform KEGG Gene Set Enrichment Analysis (GSEA)
+
+- [`gse_terms()`](https://nih-card.github.io/ProtPipe2/docs/reference/gse_terms.md)
+  : Run GSEA for Custom Gene Sets
+
+- [`has_step()`](https://nih-card.github.io/ProtPipe2/docs/reference/has_step.md)
+  : Check if a Processing Step has been Applied
+
+- [`impute()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute.md)
+  : Objects already recorded as log2 scaled in their processing history
+  are returned unchanged. Negative or infinite values are not permitted
+  when transforming linear-scale intensities. Impute Missing Values with
+  a Constant
+
+- [`impute_knn()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_knn.md)
+  : Impute Missing Values with K Nearest Neighbors
+
+- [`impute_left_dist()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_left_dist.md)
+  : Impute from a Down-Shifted Normal Distribution
+
+- [`impute_mean()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_mean.md)
+  [`impute_median()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_mean.md)
+  : Impute Missing Values with Feature Summaries
+
+- [`impute_min()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_min.md)
+  : Impute Missing Values with the Row Minimum
+
+- [`impute_random_forest()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_random_forest.md)
+  : Impute Missing Values with Random Forests
+
+- [`ipsc_stem_cell_genes`](https://nih-card.github.io/ProtPipe2/docs/reference/ipsc_stem_cell_genes.md)
+  : Bundled iPSC stem cell marker genes
+
+- [`load_example_data()`](https://nih-card.github.io/ProtPipe2/docs/reference/load_example_data.md)
+  : Load a Platform-specific ProtPipe2 Example
+
+- [`load_example_ms_inputs()`](https://nih-card.github.io/ProtPipe2/docs/reference/load_example_ms_inputs.md)
+  : Load Example Mass-spectrometry Input Tables
+
+- [`lod_filter()`](https://nih-card.github.io/ProtPipe2/docs/reference/lod_filter.md)
+  : Filter Assay Based on Limit of Detection (LOD)
 
 - [`log2_transform()`](https://nih-card.github.io/ProtPipe2/docs/reference/log2_transform.md)
-  : Performs a log2 transform of protein intensity values
-
-- [`z_score()`](https://nih-card.github.io/ProtPipe2/docs/reference/z_score.md)
-  : Z-Score Normalization for Proteins Across Samples
+  : Log2 Transformation of Protein Intensity Values
 
 - [`mean_normalize()`](https://nih-card.github.io/ProtPipe2/docs/reference/mean_normalize.md)
   : Mean Normalization of Proteomics Data
@@ -166,82 +241,77 @@ p<-ProtPipe2::plot_proteomics_heatmap(
 - [`median_normalize()`](https://nih-card.github.io/ProtPipe2/docs/reference/median_normalize.md)
   : Median Normalization of Proteomics Data
 
-- [`impute()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute.md)
-  : Impute Missing Values with a Constant
+- [`neuron_differentiation_intensities`](https://nih-card.github.io/ProtPipe2/docs/reference/neuron_differentiation_intensities.md)
+  : Bundled intensity table for the neuron differentiation example
 
-- [`impute_min()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_min.md)
-  : Impute Missing Values with the Row Minimum
+- [`neuron_differentiation_metadata`](https://nih-card.github.io/ProtPipe2/docs/reference/neuron_differentiation_metadata.md)
+  : Bundled sample metadata for the neuron differentiation example
 
-- [`impute_left_dist()`](https://nih-card.github.io/ProtPipe2/docs/reference/impute_left_dist.md)
-  : Impute from a Down-Shifted Normal Distribution
+- [`olink_all_output()`](https://nih-card.github.io/ProtPipe2/docs/reference/olink_all_output.md)
+  : Format Olink NPX Data into Data and Condition Tables
 
-- [`batch_correct()`](https://nih-card.github.io/ProtPipe2/docs/reference/batch_correct.md)
-  : Correct for Batch Effects
+- [`platform_qc_description()`](https://nih-card.github.io/ProtPipe2/docs/reference/platform_qc_description.md)
+  : Describe Platform-Aware Quality Control
 
-- [`generate_preprocessing_report()`](https://nih-card.github.io/ProtPipe2/docs/reference/generate_preprocessing_report.md)
-  : Generate Markdown Report of Preprocessing Steps
+- [`plot_CVs()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_CVs.md)
+  : Plot Coefficient of Variation (CV) Distributions
 
-- [`has_step()`](https://nih-card.github.io/ProtPipe2/docs/reference/has_step.md)
-  : Check if a Processing Step has been Applied
-
-## Clustering / Dimensionality Reduction
-
-- [`get_PCs()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_PCs.md)
-  : Calculate Principal Components Analysis (PCA)
 - [`plot_PCs()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_PCs.md)
   : Plot Principal Component Analysis Results
-- [`plot_hierarchical_cluster()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_hierarchical_cluster.md)
-  : Plot a Hierarchical Clustering Dendrogram of Samples
-- [`get_umap()`](https://nih-card.github.io/ProtPipe2/docs/reference/get_umap.md)
-  : Calculate UMAP Dimensionality Reduction
-- [`plot_umap()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_umap.md)
-  : Plot UMAP Dimensionality Reduction Results
 
-## Differential Expression
+- [`plot_correlation_heatmap()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_correlation_heatmap.md)
+  : Plot a Sample Correlation Heatmap
 
-- [`do_limma_binary()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_limma_binary.md)
-  : Perform limma differential expression on a SummarizedExperiment
-- [`do_t_test_binary()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_t_test_binary.md)
-  : Perform t-test differential expression on a SummarizedExperiment
-- [`do_anova()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_anova.md)
-  : Perform ANOVA-style differential expression across multiple groups
-- [`do_comparison_continuous()`](https://nih-card.github.io/ProtPipe2/docs/reference/do_comparison_continuous.md)
-  : Perform limma differential expression for a continuous outcome
-- [`plot_volcano()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_volcano.md)
-  : Plot a Volcano Plot for Differential Expression Results
 - [`plot_correlation_volcano()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_correlation_volcano.md)
   : Plot a Volcano Plot for Correlation Results
-- [`add_entrez()`](https://nih-card.github.io/ProtPipe2/docs/reference/add_entrez.md)
-  : Add Entrez Gene IDs to a Data Frame
-- [`read_ontology()`](https://nih-card.github.io/ProtPipe2/docs/reference/read_ontology.md)
-  : Read a Custom Ontology File
-- [`enrich_go()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_go.md)
-  : Perform Gene Ontology (GO) Over-Representation Analysis (ORA)
-- [`enrich_kegg()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_kegg.md)
-  : Perform KEGG Over-Representation Analysis (ORA)
-- [`enrich_terms()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_terms.md)
-  : Run Over-Representation Analysis for Custom Gene Sets
-- [`gse_go()`](https://nih-card.github.io/ProtPipe2/docs/reference/gse_go.md)
-  : Perform Gene Ontology (GO) Gene Set Enrichment Analysis (GSEA)
-- [`gse_kegg()`](https://nih-card.github.io/ProtPipe2/docs/reference/gse_kegg.md)
-  : Perform KEGG Gene Set Enrichment Analysis (GSEA)
-- [`gse_terms()`](https://nih-card.github.io/ProtPipe2/docs/reference/gse_terms.md)
-  : Run GSEA for Custom Gene Sets
-- [`enrich_pathways()`](https://nih-card.github.io/ProtPipe2/docs/reference/enrich_pathways.md)
-  : Perform Comprehensive GO and KEGG Pathway Enrichment Analysis
 
-## Abundance Profiling
+- [`plot_detection_rates()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_detection_rates.md)
+  : Plot Feature- and Sample-Level Detection Rates
 
-- [`compare_protein()`](https://nih-card.github.io/ProtPipe2/docs/reference/compare_protein.md)
-  : Creates a ggplot bar chart comparing the intensity of a single
-  protein either across all samples or grouped by a condition.
+- [`plot_hierarchical_cluster()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_hierarchical_cluster.md)
+  : Plot a Hierarchical Clustering Dendrogram of Samples
+
+- [`plot_imputation_distribution()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_imputation_distribution.md)
+  : Compare Imputed and Observed Abundance Distributions
+
+- [`plot_pg_counts()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_pg_counts.md)
+  : Plot Protein Group Counts
+
+- [`plot_pg_intensities()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_pg_intensities.md)
+  : Plot Sample-wise Protein Intensity Boxplots
+
+- [`plot_pg_intensity_density()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_pg_intensity_density.md)
+  : Plot Sample-wise Protein Intensity Densities
+
 - [`plot_proteomics_heatmap()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_proteomics_heatmap.md)
   : Plot a Proteomics Heatmap
 
+- [`plot_umap()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_umap.md)
+  : Plot UMAP Dimensionality Reduction Results
+
+- [`plot_volcano()`](https://nih-card.github.io/ProtPipe2/docs/reference/plot_volcano.md)
+  : Plot a Volcano Plot for Differential Expression Results
+
+- [`protpipe_example_se`](https://nih-card.github.io/ProtPipe2/docs/reference/protpipe_example_se.md)
+  : Example SummarizedExperiment for ProtPipe workflows
+
+- [`read_ontology()`](https://nih-card.github.io/ProtPipe2/docs/reference/read_ontology.md)
+  : Read a Custom Ontology File
+
+- [`soma_all_output()`](https://nih-card.github.io/ProtPipe2/docs/reference/soma_all_output.md)
+  : format soma adat into data and condition dataframes
+
+- [`z_score()`](https://nih-card.github.io/ProtPipe2/docs/reference/z_score.md)
+  : Z-Score Normalization for Proteins Across Samples
+
 # Articles
 
-### All vignettes
+### Scientific guidance
 
-- [getting-started](https://nih-card.github.io/ProtPipe2/docs/articles/getting-started.md):
-- [Running the protpipe Shiny
-  Application](https://nih-card.github.io/ProtPipe2/docs/articles/running-shiny-locally.md):
+- [Analysis overview and scientific
+  considerations](https://nih-card.github.io/ProtPipe2/docs/articles/analysis-overview.md):
+
+### Workflows
+
+- [Getting started with
+  ProtPipe2](https://nih-card.github.io/ProtPipe2/docs/articles/getting-started.md):

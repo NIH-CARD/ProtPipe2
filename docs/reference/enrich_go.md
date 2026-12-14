@@ -29,7 +29,8 @@ enrich_go(
 
 - enrich_pvalue:
 
-  The p-value and q-value cutoff for enrichment. Defaults to 1.
+  The BH-adjusted p-value cutoff. Defaults to 1. Q-values are not used
+  for filtering.
 
 - org:
 
@@ -43,3 +44,17 @@ enrich_go(
 
 An enrichResult object if the analysis is successful and finds enriched
 terms, otherwise NULL.
+
+## Examples
+
+``` r
+# \donttest{
+genes <- c("7157", "1956", "672", "7124", "3569", "7422")
+enrich_go(genes[seq_len(3)], genes)
+#> 
+#> Processing GO
+#> No gene sets have size between 10 and 500 ...
+#> --> return NULL...
+#> NULL
+# }
+```

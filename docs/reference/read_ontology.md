@@ -36,3 +36,21 @@ read_ontology(file)
 ## Value
 
 A named list with `term2gene` and `term2name`.
+
+## Examples
+
+``` r
+path <- tempfile(fileext = ".gmt")
+writeLines("TERM_A\tTerm A\t101\t102", path)
+read_ontology(path)
+#> $term2gene
+#>     term gene
+#> 1 TERM_A  101
+#> 2 TERM_A  102
+#> 
+#> $term2name
+#>     term   name
+#> 1 TERM_A Term A
+#> 
+unlink(path)
+```

@@ -23,3 +23,11 @@ detect_intensity_cols(df)
 
 An integer vector containing the column indices of all numeric columns
 found in the input `data.frame`.
+
+## Examples
+
+``` r
+detect_intensity_cols(data.frame(Protein = "P1", A_1 = 10))
+#> A_1 
+#>   2 
+```

@@ -35,8 +35,8 @@ A list with two elements:
 
 - `components`:
 
-  A data frame with the first 5 PCA scores (PC1-PC5) for each sample,
-  along with their assigned condition.
+  A data frame with the all available PCA scores for each sample, along
+  with their assigned condition.
 
 ## Details
 
@@ -44,9 +44,11 @@ This function expects data that has already been cleaned and imputed.
 Missing values (`NA`) will cause the PCA to fail. It is also highly
 recommended to perform log-transformation and normalization before PCA.
 The function will automatically remove proteins (rows) with zero
-variance across samples before running the analysis.
+variance across samples before running the analysis (variance \<= 1e-9).
+PCA uses centered, unit-variance-scaled features and requires at least
+two samples and two retained features. Infinite values are rejected.
 
-## Functions
+## Methods (by class)
 
 - `get_PCs(SummarizedExperiment)`: Method for SummarizedExperiment
   objects.
@@ -55,7 +57,7 @@ variance across samples before running the analysis.
 
 ``` r
 # --- Create a sample SummarizedExperiment object ---
-set.seed(123)
+set.seed(666)
 counts <- matrix(rnorm(100 * 6, mean = 10, sd = 2), nrow = 100, ncol = 6)
 colnames(counts) <- paste0("Sample_", rep(c("A","B"), each=3), "_", 1:3)
 sample_info <- data.frame(
@@ -68,18 +70,18 @@ se <- SummarizedExperiment::SummarizedExperiment(assays = list(log_intensities =
 # --- Run PCA, specifying the group variable ---
 pca_results <- get_PCs(se, condition = "Group")
 head(pca_results$components)
-#>                   PC1        PC2        PC3        PC4        PC5     Sample
-#> Sample_A_1 -0.5406994 -6.9038248  1.0758652 -5.7618855  1.0603314 Sample_A_1
-#> Sample_A_2  0.2890845 -3.8033696  0.7192578  7.2782128  2.9474868 Sample_A_2
-#> Sample_A_3  2.3225423  1.7361782 -8.7966929 -0.7086532  0.1850881 Sample_A_3
-#> Sample_B_1 -9.4317852  2.7544166  0.3131402  0.1892512 -1.6532474 Sample_B_1
-#> Sample_B_2  3.0444035  5.9119874  4.0189782 -1.9767836  4.1974578 Sample_B_2
-#> Sample_B_3  4.3164542  0.3046121  2.6694515  0.9798583 -6.7371168 Sample_B_3
-#>            Condition
-#> Sample_A_1         A
-#> Sample_A_2         A
-#> Sample_A_3         A
-#> Sample_B_1         B
-#> Sample_B_2         B
-#> Sample_B_3         B
+#>                  PC1        PC2        PC3        PC4        PC5           PC6
+#> Sample_A_1 -4.404367  5.4536859 -5.6190832  0.9255670 -2.3366665 -3.531547e-15
+#> Sample_A_2 -5.922743 -4.2860615  4.4558075 -0.2580676 -3.8076465 -2.777889e-15
+#> Sample_A_3  4.856711  5.3866380  5.6426430  2.1090624 -0.4772079 -3.023790e-15
+#> Sample_B_1  3.546397 -4.9151063 -3.1160439  5.9101532  1.0199765 -2.648036e-15
+#> Sample_B_2  5.387240 -1.7820982 -2.1957426 -6.6368106 -1.6658255 -2.229830e-15
+#> Sample_B_3 -3.463237  0.1429421  0.8324191 -2.0499043  7.2673699 -3.053992e-15
+#>                Sample Condition
+#> Sample_A_1 Sample_A_1         A
+#> Sample_A_2 Sample_A_2         A
+#> Sample_A_3 Sample_A_3         A
+#> Sample_B_1 Sample_B_1         B
+#> Sample_B_2 Sample_B_2         B
+#> Sample_B_3 Sample_B_3         B
 ```

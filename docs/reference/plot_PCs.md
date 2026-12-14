@@ -46,7 +46,7 @@ As this function calls `calculate_pca` internally, the data in the
 object must be imputed first. It is also recommended to use
 log-transformed and normalized data for the best results.
 
-## Functions
+## Methods (by class)
 
 - `plot_PCs(SummarizedExperiment)`: Method for SummarizedExperiment
   objects.

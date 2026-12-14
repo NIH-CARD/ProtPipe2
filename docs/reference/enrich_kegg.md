@@ -29,7 +29,8 @@ enrich_kegg(
 
 - enrich_pvalue:
 
-  The p-value and q-value cutoff for enrichment. Defaults to 1.
+  The BH-adjusted p-value cutoff. Defaults to 1. Q-values are not used
+  for filtering.
 
 - org:
 
@@ -44,3 +45,18 @@ enrich_kegg(
 
 An enrichResult object if the analysis is successful and finds enriched
 pathways, otherwise NULL.
+
+## Examples
+
+``` r
+# \donttest{
+genes <- c("7157", "1956", "672", "7124", "3569", "7422")
+enrich_kegg(genes[seq_len(3)], genes) # Requires internet access.
+#> Processing KEGG
+#> Reading KEGG annotation online: "https://rest.kegg.jp/link/hsa/pathway"...
+#> Reading KEGG annotation online: "https://rest.kegg.jp/list/pathway/hsa"...
+#> No gene sets have size between 10 and 500 ...
+#> --> return NULL...
+#> NULL
+# }
+```

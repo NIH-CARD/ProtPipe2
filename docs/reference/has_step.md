@@ -26,3 +26,13 @@ has_step(object, step_name)
 
 A logical value: `TRUE` if a log entry with the given `step_name` exists
 in the object's history, `FALSE` otherwise.
+
+## Examples
+
+``` r
+dat <- data.frame(Protein = "P1", A_1 = 10, A_2 = 12)
+se <- create_se(dat, intensity_cols = 2:3)
+#> `sample_metadata` not provided. Generating a basic version from column names.
+has_step(log2_transform(se), "log2_transform")
+#> [1] TRUE
+```
