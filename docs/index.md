@@ -21,21 +21,8 @@ Requires R \>= 4.6.0. Install the development version from GitHub:
 if (!requireNamespace("pak", quietly = TRUE)) {
   install.packages("pak")
 }
-pak::pak("NIH-CARD/ProtPipe2")
+pak::pak("NIH-CARD/ProtPipe2", dependencies = TRUE)
 ```
-
-For optional platform importers and analysis methods, see the package
-dependencies:
-
-``` r
-
-if (!requireNamespace("BiocManager", quietly = TRUE)) {
-  install.packages("BiocManager")
-}
-BiocManager::install(c("OlinkAnalyze", "SomaDataIO"))
-```
-
-ProtPipe2 is not yet released on Bioconductor.
 
 ## Quick start
 

@@ -3,8 +3,16 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/analysis-overview: analysis-overview.html
+  articles/anova: anova.html
+  articles/choosing-statistical-method: choosing-statistical-method.html
+  articles/continuous-association: continuous-association.html
+  articles/covariate-adjustment: covariate-adjustment.html
   getting-started: getting-started.html
-last_built: 2026-12-14T20:15Z
+  articles/mass-spectrometry: mass-spectrometry.html
+  articles/olink: olink.html
+  articles/somascan: somascan.html
+  articles/two-group: two-group.html
+last_built: 2026-12-14T21:17Z
 urls:
   reference: https://nih-card.github.io/ProtPipe2/docs/reference
   article: https://nih-card.github.io/ProtPipe2/docs/articles
