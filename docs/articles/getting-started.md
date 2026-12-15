@@ -14,6 +14,8 @@ First, we load the `ProtPipe2` package.
 ``` r
 
 suppressPackageStartupMessages(library(ProtPipe2))
+#> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+#> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
 library(SummarizedExperiment)
 library(ggplot2) # For plot customization
 ```
@@ -152,6 +154,13 @@ Features with fewer than two observed values have undefined CV (NA).
 ``` r
 
 ProtPipe2::plot_CVs(se, condition = "differentiation_day")
+#> Insufficient observations in group Day0: 279 protein(s); CV set to NA.
+#> Insufficient observations in group Day28: 1143 protein(s); CV set to NA.
+#> Insufficient observations in group Day03: 597 protein(s); CV set to NA.
+#> Insufficient observations in group Day07: 876 protein(s); CV set to NA.
+#> Insufficient observations in group Day10: 982 protein(s); CV set to NA.
+#> Insufficient observations in group Day14: 1013 protein(s); CV set to NA.
+#> Insufficient observations in group Day21: 1022 protein(s); CV set to NA.
 ```
 
 ![](getting-started_files/figure-html/cv-1.png)
@@ -217,6 +226,7 @@ report <- tempfile(fileext = ".md")
 tryCatch({
   generate_preprocessing_report(se_imputed, output_file = report)
 }, finally = unlink(report))
+#> Preprocessing report written to: /tmp/RtmpqC6Kd9/file237b4e07151c.md
 ```
 
 ### Exporting a reproducible analysis bundle
@@ -317,6 +327,10 @@ pathways <- ProtPipe2::enrich_pathways(
   run_gsea = FALSE,
   run_kegg = FALSE
 )
+#> 
+#> 
+#> 'select()' returned 1:many mapping between keys and columns
+#> 'select()' returned 1:many mapping between keys and columns
 #> Processing GO
 #> Processing GO
 

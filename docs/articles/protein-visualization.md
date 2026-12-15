@@ -13,102 +13,8 @@ library(ProtPipe2)
 library(SummarizedExperiment)
 ```
 
-    ## Loading required package: MatrixGenerics
-
-    ## Loading required package: matrixStats
-
-    ## 
-    ## Attaching package: 'MatrixGenerics'
-
-    ## The following objects are masked from 'package:matrixStats':
-    ## 
-    ##     colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
-    ##     colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
-    ##     colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
-    ##     colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
-    ##     colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
-    ##     colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
-    ##     colWeightedMeans, colWeightedMedians, colWeightedSds,
-    ##     colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
-    ##     rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
-    ##     rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
-    ##     rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
-    ##     rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
-    ##     rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
-    ##     rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
-    ##     rowWeightedSds, rowWeightedVars
-
-    ## Loading required package: GenomicRanges
-
-    ## Loading required package: stats4
-
-    ## Loading required package: BiocGenerics
-
-    ## Loading required package: generics
-
-    ## 
-    ## Attaching package: 'generics'
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
-    ##     setequal, union
-
-    ## 
-    ## Attaching package: 'BiocGenerics'
-
-    ## The following objects are masked from 'package:stats':
-    ## 
-    ##     IQR, mad, sd, var, xtabs
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
-    ##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
-    ##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
-    ##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
-    ##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
-    ##     unsplit, which.max, which.min
-
-    ## Loading required package: S4Vectors
-
-    ## 
-    ## Attaching package: 'S4Vectors'
-
-    ## The following object is masked from 'package:utils':
-    ## 
-    ##     findMatches
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     expand.grid, I, unname
-
-    ## Loading required package: IRanges
-
-    ## Loading required package: Seqinfo
-
-    ## Loading required package: Biobase
-
-    ## Welcome to Bioconductor
-    ## 
-    ##     Vignettes contain introductory material; view with
-    ##     'browseVignettes()'. To cite Bioconductor, see
-    ##     'citation("Biobase")', and for packages 'citation("pkgname")'.
-
-    ## 
-    ## Attaching package: 'Biobase'
-
-    ## The following object is masked from 'package:MatrixGenerics':
-    ## 
-    ##     rowMedians
-
-    ## The following objects are masked from 'package:matrixStats':
-    ## 
-    ##     anyMissing, rowMedians
-
 ``` r
 
-knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
 se <- load_example_data("ms")
 se <- filter_proteins_by_percent(se, 50)
 ```
@@ -165,7 +71,7 @@ compare_protein(se, selected[1], prot_meta_col = "PG.Genes", condition = conditi
     ## Caused by error in `fun.data()`:
     ## ! The package "Hmisc" is required.
 
-![](protein-visualization_files/figure-html/unnamed-chunk-2-1.png)
+![](protein-visualization_files/figure-html/unnamed-chunk-3-1.png)
 
 These are illustrative features, not validated biomarkers. The abundance
 axis uses processed values. Plot-level comparisons do not replace the
@@ -180,7 +86,7 @@ plot_proteomics_heatmap(se, protmeta_col = "PG.Genes", genes = selected, conditi
 
     ## Condition provided. Summarizing replicates into means...
 
-![](protein-visualization_files/figure-html/unnamed-chunk-3-1.png)
+![](protein-visualization_files/figure-html/unnamed-chunk-4-1.png)
 
 ``` r
 
@@ -189,14 +95,14 @@ plot_proteomics_heatmap(se, protmeta_col = "PG.Genes", genes = selected, conditi
 
     ## Condition provided. Summarizing replicates into means...
 
-![](protein-visualization_files/figure-html/unnamed-chunk-3-2.png)
+![](protein-visualization_files/figure-html/unnamed-chunk-4-2.png)
 
 ``` r
 
 plot_volcano(de, label_col = "PG.Genes")
 ```
 
-![](protein-visualization_files/figure-html/unnamed-chunk-3-3.png)
+![](protein-visualization_files/figure-html/unnamed-chunk-4-3.png)
 
 Row standardization shows relative patterns, not absolute abundance
 differences between proteins. Constant rows have undefined standardized

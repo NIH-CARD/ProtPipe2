@@ -13,102 +13,8 @@ library(ProtPipe2)
 library(SummarizedExperiment)
 ```
 
-    ## Loading required package: MatrixGenerics
-
-    ## Loading required package: matrixStats
-
-    ## 
-    ## Attaching package: 'MatrixGenerics'
-
-    ## The following objects are masked from 'package:matrixStats':
-    ## 
-    ##     colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
-    ##     colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
-    ##     colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
-    ##     colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
-    ##     colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
-    ##     colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
-    ##     colWeightedMeans, colWeightedMedians, colWeightedSds,
-    ##     colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
-    ##     rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
-    ##     rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
-    ##     rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
-    ##     rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
-    ##     rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
-    ##     rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
-    ##     rowWeightedSds, rowWeightedVars
-
-    ## Loading required package: GenomicRanges
-
-    ## Loading required package: stats4
-
-    ## Loading required package: BiocGenerics
-
-    ## Loading required package: generics
-
-    ## 
-    ## Attaching package: 'generics'
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
-    ##     setequal, union
-
-    ## 
-    ## Attaching package: 'BiocGenerics'
-
-    ## The following objects are masked from 'package:stats':
-    ## 
-    ##     IQR, mad, sd, var, xtabs
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
-    ##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
-    ##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
-    ##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
-    ##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
-    ##     unsplit, which.max, which.min
-
-    ## Loading required package: S4Vectors
-
-    ## 
-    ## Attaching package: 'S4Vectors'
-
-    ## The following object is masked from 'package:utils':
-    ## 
-    ##     findMatches
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     expand.grid, I, unname
-
-    ## Loading required package: IRanges
-
-    ## Loading required package: Seqinfo
-
-    ## Loading required package: Biobase
-
-    ## Welcome to Bioconductor
-    ## 
-    ##     Vignettes contain introductory material; view with
-    ##     'browseVignettes()'. To cite Bioconductor, see
-    ##     'citation("Biobase")', and for packages 'citation("pkgname")'.
-
-    ## 
-    ## Attaching package: 'Biobase'
-
-    ## The following object is masked from 'package:MatrixGenerics':
-    ## 
-    ##     rowMedians
-
-    ## The following objects are masked from 'package:matrixStats':
-    ## 
-    ##     anyMissing, rowMedians
-
 ``` r
 
-knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
 se <- load_example_data("ms")
 se <- filter_proteins_by_percent(se, 50)
 ```
@@ -137,14 +43,14 @@ it does not establish that mechanism.
 plot_PCs(se, condition = condition)
 ```
 
-![](clustering_files/figure-html/unnamed-chunk-1-1.png)
+![](clustering_files/figure-html/unnamed-chunk-2-1.png)
 
 ``` r
 
 plot_PCs(se, condition = condition, pc_x = "PC2", pc_y = "PC3")
 ```
 
-![](clustering_files/figure-html/unnamed-chunk-1-2.png)
+![](clustering_files/figure-html/unnamed-chunk-2-2.png)
 
 PCA summarizes linear variation in centered and scaled measurements.
 Axis percentages describe explained variance, not classification
@@ -157,14 +63,14 @@ accuracy.
 plot_umap(se, condition = condition, neighbors = 15, seed = 666)
 ```
 
-![](clustering_files/figure-html/unnamed-chunk-2-1.png)
+![](clustering_files/figure-html/unnamed-chunk-3-1.png)
 
 ``` r
 
 plot_umap(se, condition = condition, neighbors = 5, seed = 666)
 ```
 
-![](clustering_files/figure-html/unnamed-chunk-2-2.png)
+![](clustering_files/figure-html/unnamed-chunk-3-2.png)
 
 Neighbor count changes the local/global trade-off. Distances between
 separated clusters are not quantitative effect estimates.
@@ -176,14 +82,14 @@ separated clusters are not quantitative effect estimates.
 plot_hierarchical_cluster(se)
 ```
 
-![](clustering_files/figure-html/unnamed-chunk-3-1.png)
+![](clustering_files/figure-html/unnamed-chunk-4-1.png)
 
 ``` r
 
 plot_hierarchical_cluster(se, hclust_method = "average")
 ```
 
-![](clustering_files/figure-html/unnamed-chunk-3-2.png)
+![](clustering_files/figure-html/unnamed-chunk-4-2.png)
 
 Linkage changes the dendrogram. Inspect preprocessing and sample
 metadata before interpreting clusters. Complete measurements are

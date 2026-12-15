@@ -110,82 +110,11 @@ protein intensity and sample metadata tables.</p>
 <span><span class="co">## 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span></code></pre>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bioconductor.org/packages/SummarizedExperiment" class="external-link">SummarizedExperiment</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Loading required package: MatrixGenerics</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: matrixStats</span></span></code></pre>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'MatrixGenerics'</span></span></code></pre>
-<pre><code><span><span class="co">## The following objects are masked from 'package:matrixStats':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,</span></span>
-<span><span class="co">##     colCounts, colCummaxs, colCummins, colCumprods, colCumsums,</span></span>
-<span><span class="co">##     colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,</span></span>
-<span><span class="co">##     colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,</span></span>
-<span><span class="co">##     colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,</span></span>
-<span><span class="co">##     colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,</span></span>
-<span><span class="co">##     colWeightedMeans, colWeightedMedians, colWeightedSds,</span></span>
-<span><span class="co">##     colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,</span></span>
-<span><span class="co">##     rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,</span></span>
-<span><span class="co">##     rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,</span></span>
-<span><span class="co">##     rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,</span></span>
-<span><span class="co">##     rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,</span></span>
-<span><span class="co">##     rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,</span></span>
-<span><span class="co">##     rowWeightedMads, rowWeightedMeans, rowWeightedMedians,</span></span>
-<span><span class="co">##     rowWeightedSds, rowWeightedVars</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: GenomicRanges</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: stats4</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: BiocGenerics</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: generics</span></span></code></pre>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'generics'</span></span></code></pre>
-<pre><code><span><span class="co">## The following objects are masked from 'package:base':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,</span></span>
-<span><span class="co">##     setequal, union</span></span></code></pre>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'BiocGenerics'</span></span></code></pre>
-<pre><code><span><span class="co">## The following objects are masked from 'package:stats':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     IQR, mad, sd, var, xtabs</span></span></code></pre>
-<pre><code><span><span class="co">## The following objects are masked from 'package:base':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,</span></span>
-<span><span class="co">##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,</span></span>
-<span><span class="co">##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,</span></span>
-<span><span class="co">##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,</span></span>
-<span><span class="co">##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,</span></span>
-<span><span class="co">##     unsplit, which.max, which.min</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: S4Vectors</span></span></code></pre>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'S4Vectors'</span></span></code></pre>
-<pre><code><span><span class="co">## The following object is masked from 'package:utils':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     findMatches</span></span></code></pre>
-<pre><code><span><span class="co">## The following objects are masked from 'package:base':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     expand.grid, I, unname</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: IRanges</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: Seqinfo</span></span></code></pre>
-<pre><code><span><span class="co">## Loading required package: Biobase</span></span></code></pre>
-<pre><code><span><span class="co">## Welcome to Bioconductor</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     Vignettes contain introductory material; view with</span></span>
-<span><span class="co">##     'browseVignettes()'. To cite Bioconductor, see</span></span>
-<span><span class="co">##     'citation("Biobase")', and for packages 'citation("pkgname")'.</span></span></code></pre>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'Biobase'</span></span></code></pre>
-<pre><code><span><span class="co">## The following object is masked from 'package:MatrixGenerics':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     rowMedians</span></span></code></pre>
-<pre><code><span><span class="co">## The following objects are masked from 'package:matrixStats':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     anyMissing, rowMedians</span></span></code></pre>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/knitr/man/opts_chunk.html" class="external-link">opts_chunk</a></span><span class="op">$</span><span class="fu">set</span><span class="op">(</span>fig.width <span class="op">=</span> <span class="fl">8</span>, fig.height <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="import-protein-intensities">Import protein intensities<a class="anchor" aria-label="anchor" href="#import-protein-intensities"></a>
 </h2>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/load_example_ms_inputs.html">load_example_ms_inputs</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">inputs</span><span class="op">$</span><span class="va">sample_metadata</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##                     SampleID differentiation_day</span></span>
@@ -195,7 +124,7 @@ protein intensity and sample metadata tables.</p>
 <span><span class="co">## 4 [4] Day0_4.raw.PG.Quantity               day_0</span></span>
 <span><span class="co">## 5 [5] Day0_5.raw.PG.Quantity               day_0</span></span>
 <span><span class="co">## 6 [6] Day0_6.raw.PG.Quantity               day_0</span></span></code></pre>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/create_se.html">create_se</a></span><span class="op">(</span><span class="va">inputs</span><span class="op">$</span><span class="va">intensities</span>,</span>
 <span>  sample_metadata <span class="op">=</span> <span class="va">inputs</span><span class="op">$</span><span class="va">sample_metadata</span>,</span>
 <span>  intensity_cols <span class="op">=</span> <span class="va">inputs</span><span class="op">$</span><span class="va">sample_metadata</span><span class="op">$</span><span class="va">SampleID</span><span class="op">)</span></span></code></pre></div>
@@ -203,10 +132,10 @@ protein intensity and sample metadata tables.</p>
 <div class="section level2">
 <h2 id="inspect-the-imported-data">Inspect the imported data<a class="anchor" aria-label="anchor" href="#inspect-the-imported-data"></a>
 </h2>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 9119   42</span></span></code></pre>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        differentiation_day base_condition</span></span>
 <span><span class="co">## Day0_1               day_0           Day0</span></span>
@@ -215,7 +144,7 @@ protein intensity and sample metadata tables.</p>
 <span><span class="co">## Day0_4               day_0           Day0</span></span>
 <span><span class="co">## Day0_5               day_0           Day0</span></span>
 <span><span class="co">## Day0_6               day_0           Day0</span></span></code></pre>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##                          PG.ProteinGroups PG.Genes</span></span>
 <span><span class="co">## 1                A0A024QZ33;K7ERM9;Q9H0G5    NSRP1</span></span>
@@ -224,16 +153,16 @@ protein intensity and sample metadata tables.</p>
 <span><span class="co">## 4  A0A024R3B9;E9PJL7;E9PNH7;E9PRA8;P02511    CRYAB</span></span>
 <span><span class="co">## 5                              A0A024R4E5    HDLBP</span></span>
 <span><span class="co">## 6 A0A024R4K9;A0A087WZA9;A0A087X266;Q9BXJ8 TMEM120A</span></span></code></pre>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assayNames</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "intensities"</span></span></code></pre>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_counts.html">plot_pg_counts</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-2-2.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_correlation_heatmap.html">plot_correlation_heatmap</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-2-3.png" class="r-plt" alt="" width="768"></p>
 <p>Inspect sample counts and distributions before selecting exclusions.
@@ -241,7 +170,7 @@ Correlation alone does not establish sample quality. ## Detection rate
 and intensity thresholds</p>
 <p>MS detection means finite observed abundance. The zero threshold
 below is an illustrative minimum, not an instrument LOD.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_CVs.html">plot_CVs</a></span><span class="op">(</span><span class="va">se</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Insufficient observations in group day_0: 279 protein(s); CV set to NA.</span></span></code></pre>
 <pre><code><span><span class="co">## Insufficient observations in group day_28: 1143 protein(s); CV set to NA.</span></span></code></pre>
@@ -252,7 +181,7 @@ below is an illustrative minimum, not an instrument LOD.</p>
 <pre><code><span><span class="co">## Insufficient observations in group day_21: 1022 protein(s); CV set to NA.</span></span></code></pre>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="768">
 CV uses observed linear abundance, not log2 values.</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/get_detection_rates.html">get_detection_rates</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##     level id detection_rate</span></span>
 <span><span class="co">## 1 Feature  1       61.90476</span></span>
@@ -261,10 +190,10 @@ CV uses observed linear abundance, not log2 values.</p>
 <span><span class="co">## 4 Feature  4       14.28571</span></span>
 <span><span class="co">## 5 Feature  5      100.00000</span></span>
 <span><span class="co">## 6 Feature  6      100.00000</span></span></code></pre>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_detection_rates.html">plot_detection_rates</a></span><span class="op">(</span><span class="va">se</span>, feature_percent <span class="op">=</span> <span class="fl">50</span>, sample_percent <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">thresholded</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/apply_min_intensity.html">apply_min_intensity</a></span><span class="op">(</span><span class="va">se</span>, lod <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">thresholded</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## before  after </span></span>
@@ -276,18 +205,18 @@ CV uses observed linear abundance, not log2 values.</p>
 <p>These permissive thresholds illustrate the workflow, not universal
 recommendations. Sample detection is recalculated after feature
 filtering.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">thresholded</span>, feature_percent <span class="op">=</span> <span class="fl">50</span>, sample_percent <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_detection_rates.html">plot_detection_rates</a></span><span class="op">(</span><span class="va">features</span>, feature_percent <span class="op">=</span> <span class="fl">0</span>, sample_percent <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">filtered</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">features</span>, feature_percent <span class="op">=</span> <span class="fl">0</span>, sample_percent <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>imported <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span>, feature_filtered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, sample_filtered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##                  [,1] [,2]</span></span>
 <span><span class="co">## imported         9119   42</span></span>
 <span><span class="co">## feature_filtered 8056   42</span></span>
 <span><span class="co">## sample_filtered  8056   42</span></span></code></pre>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## character(0)</span></span></code></pre>
 </div>
@@ -296,33 +225,33 @@ filtering.</p>
 </h2>
 <p>Transform linear abundance once using the package log2
 transformation.</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">transformed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/log2_transform.html">log2_transform</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mean_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/mean_normalize.html">mean_normalize</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span>
 <span><span class="va">median_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/median_normalize.html">median_normalize</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span>
 <span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">mean_demo</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-8-2.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">median_demo</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-8-3.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="va">median_demo</span></span></code></pre></div>
 <p>Median normalization is used in this MS example. ## Missing-value
 imputation</p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 18602</span></span></code></pre>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">before_imputation</span> <span class="op">&lt;-</span> <span class="va">processed</span></span>
 <span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/impute_left_dist.html">impute_left_dist</a></span><span class="op">(</span><span class="va">processed</span>, method <span class="op">=</span> <span class="st">"sample"</span>, seed <span class="op">=</span> <span class="fl">666</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">before_imputation</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## before  after </span></span>
 <span><span class="co">##  18602      0</span></span></code></pre>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="768">
 Sample-wise left shift illustrates a low-abundance missingness
@@ -331,7 +260,7 @@ methods. ## Batch diagnostics and correction</p>
 <p>The following batch labels are synthetic, alternating within each
 group. They demonstrate the API only; no real batch effect is inferred
 or removed in the main analysis.</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="st">"differentiation_day"</span></span>
 <span><span class="va">batch_demo</span> <span class="op">&lt;-</span> <span class="va">processed</span></span>
 <span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">batch_demo</span><span class="op">)</span><span class="op">[[</span><span class="va">condition</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -565,22 +494,22 @@ the statistical model.</p>
 <div class="section level2">
 <h2 id="explore-and-compare-samples">Explore and compare samples<a class="anchor" aria-label="anchor" href="#explore-and-compare-samples"></a>
 </h2>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_PCs.html">plot_PCs</a></span><span class="op">(</span><span class="va">processed</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_umap.html">plot_umap</a></span><span class="op">(</span><span class="va">processed</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span>, seed <span class="op">=</span> <span class="fl">666</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-2.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_hierarchical_cluster.html">plot_hierarchical_cluster</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-3.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"differentiation_day"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">##  day_0  day_3  day_7 day_10 day_14 day_21 day_28 </span></span>
 <span><span class="co">##      6      6      6      6      6      6      6</span></span></code></pre>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day_0"</span>, <span class="st">"day_28"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"differentiation_day"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">de</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/do_limma_binary.html">do_limma_binary</a></span><span class="op">(</span><span class="va">processed</span>,</span>
@@ -594,10 +523,10 @@ the statistical model.</p>
 <span><span class="co">## 3345     ENO2 5.185223 1.534798e-18 3.091084e-15</span></span>
 <span><span class="co">## 2876    KIF5C 3.894557 2.455937e-18 3.957006e-15</span></span>
 <span><span class="co">## 2858    EDIL3 7.460727 3.306886e-18 4.440045e-15</span></span></code></pre>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">de</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 6360</span></span></code></pre>
-<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_volcano.html">plot_volcano</a></span><span class="op">(</span><span class="va">de</span>, label_col <span class="op">=</span> <span class="st">"PG.Genes"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-4.png" class="r-plt" alt="" width="768"></p>
 <p>Positive logFC indicates higher abundance at day 28
@@ -611,7 +540,7 @@ demonstrate the software, not validated biological discoveries.</p>
 <p>Use unique feature labels to avoid selecting an ambiguous gene label.
 The following plots use a small set of observed features, not a
 validated biomarker panel.</p>
-<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"PG.Genes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">valid</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span>, fromLast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">labels</span><span class="op">[</span><span class="va">valid</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
@@ -632,7 +561,7 @@ the primary moderated model.</p>
 <div class="section level2">
 <h2 id="pathway-interpretation">Pathway interpretation<a class="anchor" aria-label="anchor" href="#pathway-interpretation"></a>
 </h2>
-<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pathways</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/enrich_pathways.html">enrich_pathways</a></span><span class="op">(</span><span class="va">de</span>,</span>
 <span>  gene_col <span class="op">=</span> <span class="st">"PG.Genes"</span>, uniprot_col <span class="op">=</span> <span class="st">"PG.ProteinGroups"</span>,</span>
 <span>  lfc_threshold <span class="op">=</span> <span class="fl">0.5</span>, fdr_threshold <span class="op">=</span> <span class="fl">0.05</span>,</span>
@@ -647,7 +576,7 @@ the primary moderated model.</p>
 <pre><code><span><span class="co">## Warning in gsea(geneList = geneList, gene_sets = geneSets, weight = weight, :</span></span>
 <span><span class="co">## For some pathways, in reality P-values are less than 1e-10. You can set the eps</span></span>
 <span><span class="co">## argument to zero for better estimation.</span></span></code></pre>
-<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">ora_gene_input</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   ENTREZID direction</span></span>
 <span><span class="co">## 1     1272        up</span></span>
@@ -656,7 +585,7 @@ the primary moderated model.</p>
 <span><span class="co">## 4     2026        up</span></span>
 <span><span class="co">## 5     3800        up</span></span>
 <span><span class="co">## 6    10085        up</span></span></code></pre>
-<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">mapping_summary</span></span></code></pre></div>
 <pre><code><span><span class="co">##                     status Freq</span></span>
 <span><span class="co">## 1 ambiguous_or_conflicting   96</span></span>
@@ -664,7 +593,7 @@ the primary moderated model.</p>
 <span><span class="co">## 3          symbol_resolved   19</span></span>
 <span><span class="co">## 4                  uniprot 7764</span></span>
 <span><span class="co">## 5                 unmapped   18</span></span></code></pre>
-<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">gsea_gene_input</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   ENTREZID     score</span></span>
 <span><span class="co">## 1     2869 11.284195</span></span>
@@ -673,10 +602,10 @@ the primary moderated model.</p>
 <span><span class="co">## 4     1995  9.205165</span></span>
 <span><span class="co">## 5     9118  8.913098</span></span>
 <span><span class="co">## 6     4684  8.752578</span></span></code></pre>
-<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">gsea_dotplot</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">gsea_dotplot</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ora_up"</span>, <span class="st">"ora_down"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">nm</span>, <span class="st">"_dotplot"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -761,14 +690,14 @@ interpreted as evidence of no biological effect.</p>
 <div class="section level2">
 <h2 id="processing-history-and-export">Processing history and export<a class="anchor" aria-label="anchor" href="#processing-history-and-export"></a>
 </h2>
-<div class="sourceCode" id="cb104"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".md"</span><span class="op">)</span></span>
 <span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/generate_preprocessing_report.html">generate_preprocessing_report</a></span><span class="op">(</span><span class="va">processed</span>, output_file <span class="op">=</span> <span class="va">report</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Preprocessing report written to: /tmp/RtmpbvZdgr/file23d47ca5c906.md</span></span></code></pre>
-<div class="sourceCode" id="cb106"><pre class="downlit sourceCode r">
+<pre><code><span><span class="co">## Preprocessing report written to: /tmp/Rtmpp25CeT/file23be222aff10.md</span></span></code></pre>
+<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Warning in readLines(report): incomplete final line found on</span></span>
-<span><span class="co">## '/tmp/RtmpbvZdgr/file23d47ca5c906.md'</span></span></code></pre>
+<span><span class="co">## '/tmp/Rtmpp25CeT/file23be222aff10.md'</span></span></code></pre>
 <pre><code><span><span class="co">## # Preprocessing Report</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## </span></span>
@@ -885,7 +814,7 @@ interpreted as evidence of no biological effect.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## - 18602 values imputed; 0 remain missing.</span></span></code></pre>
-<div class="sourceCode" id="cb109"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/export_protpipe_results.html">export_protpipe_results</a></span><span class="op">(</span><span class="va">processed</span>, output_dir <span class="op">=</span> <span class="st">"protpipe-results"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.table</a></span><span class="op">(</span><span class="va">de</span>, <span class="st">"differential-results.tsv"</span>, sep <span class="op">=</span> <span class="st">"\t"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">pathways</span>, <span class="st">"pathways.rds"</span><span class="op">)</span></span></code></pre></div>
@@ -893,7 +822,7 @@ interpreted as evidence of no biological effect.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb110"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>

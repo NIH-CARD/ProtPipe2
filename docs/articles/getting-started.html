@@ -108,6 +108,8 @@ dataset rather than reconstructing the object from raw files.</p>
 <p>First, we load the <code>ProtPipe2</code> package.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressPackageStartupMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://nih-card.github.io/ProtPipe2/docs/">ProtPipe2</a></span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
+<span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bioconductor.org/packages/SummarizedExperiment" class="external-link">SummarizedExperiment</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span> <span class="co"># For plot customization</span></span></code></pre></div>
 <p>Load the packaged example object with <code><a href="https://rdrr.io/r/utils/data.html" class="external-link">data()</a></code>. This
@@ -230,7 +232,14 @@ before log2 transformation and imputation. Technical replicates assess
 precision; biological replicates also include biological variability.
 Features with fewer than two observed values have undefined CV (NA).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_CVs.html">plot_CVs</a></span><span class="op">(</span><span class="va">se</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_CVs.html">plot_CVs</a></span><span class="op">(</span><span class="va">se</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day0: 279 protein(s); CV set to NA.</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day28: 1143 protein(s); CV set to NA.</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day03: 597 protein(s); CV set to NA.</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day07: 876 protein(s); CV set to NA.</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day10: 982 protein(s); CV set to NA.</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day14: 1013 protein(s); CV set to NA.</span></span>
+<span><span class="co">#&gt; Insufficient observations in group Day21: 1022 protein(s); CV set to NA.</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/cv-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 </div>
@@ -289,7 +298,8 @@ downstream analysis.</p>
 <span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".md"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/generate_preprocessing_report.html">generate_preprocessing_report</a></span><span class="op">(</span><span class="va">se_imputed</span>, output_file <span class="op">=</span> <span class="va">report</span><span class="op">)</span></span>
-<span><span class="op">}</span>, finally <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">}</span>, finally <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Preprocessing report written to: /tmp/RtmpqC6Kd9/file237b4e07151c.md</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="exporting-a-reproducible-analysis-bundle">Exporting a reproducible analysis bundle<a class="anchor" aria-label="anchor" href="#exporting-a-reproducible-analysis-bundle"></a>
@@ -376,6 +386,10 @@ can change pathway conclusions.</p>
 <span>  run_gsea <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  run_kegg <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; 'select()' returned 1:many mapping between keys and columns</span></span>
+<span><span class="co">#&gt; 'select()' returned 1:many mapping between keys and columns</span></span>
 <span><span class="co">#&gt; Processing GO</span></span>
 <span><span class="co">#&gt; Processing GO</span></span>
 <span></span>
