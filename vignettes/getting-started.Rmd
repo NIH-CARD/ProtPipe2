@@ -11,8 +11,8 @@ vignette: >
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  message = FALSE,
-  warning = FALSE
+  message = TRUE,
+  warning = TRUE
 )
 ```
 ## Introduction
@@ -22,7 +22,7 @@ The `ProtPipe2` package provides downstream proteomics workflows based on `Summa
 ## Setup and Data Loading
 
 First, we load the `ProtPipe2` package.
-```{r setup}
+```{r setup, message=FALSE}
 suppressPackageStartupMessages(library(ProtPipe2))
 library(SummarizedExperiment)
 library(ggplot2) # For plot customization

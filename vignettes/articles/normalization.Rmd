@@ -3,10 +3,13 @@ title: "Transformation and normalization"
 output: rmarkdown::html_document
 ---
 
-```{r setup}
+```{r display-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+```{r setup, message=FALSE}
 library(ProtPipe2)
 library(SummarizedExperiment)
-knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
 ```
 
 ## Compare the same MS data before and after normalization

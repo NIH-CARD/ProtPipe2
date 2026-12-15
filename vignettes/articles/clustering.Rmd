@@ -3,10 +3,16 @@ title: "Clustering and dimensionality reduction"
 output: rmarkdown::html_document
 ---
 
-```{r setup}
+```{r display-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+```{r setup, message=FALSE}
 library(ProtPipe2)
 library(SummarizedExperiment)
-knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+```{r}
 se <- load_example_data("ms")
 se <- filter_proteins_by_percent(se, 50)
 se <- log2_transform(se)
