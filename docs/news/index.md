@@ -2,15 +2,12 @@
 
 ## ProtPipe2 0.99.0
 
-- Initial Bioconductor submission of the multiplatform downstream
-  proteomics workflow.
-- Supports processed mass-spectrometry, Olink NPX and SomaScan ADAT
-  inputs.
-- Provides platform-aware detection filtering, missingness tracking,
-  preprocessing, covariate-adjusted differential analysis and gene-level
-  pathway interpretation.
-- Left-shift imputation automatically transforms unmarked linear-scale
-  assays using log2(x + 1), with a message, and preserves recorded log2
-  scales.
-- Includes example datasets, a getting-started vignette and automated
-  tests.
+### Initial release
+
+- Platform-aware downstream proteomics analysis for MS, Olink, and
+  SomaScan.
+- Quality control, preprocessing, and missing-value imputation.
+- Differential intensity analysis with covariate adjustment.
+- Gene mapping and pathway enrichment.
+- Interactive visualization and reproducible result export.
+- Comprehensive documentation and platform-specific workflows.

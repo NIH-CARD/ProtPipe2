@@ -789,7 +789,7 @@ report <- tempfile(fileext = ".md")
 ProtPipe2::generate_preprocessing_report(processed, output_file = report)
 ```
 
-    ## Preprocessing report written to: /tmp/RtmpwUT434/file2b6d5d0fc798.md
+    ## Preprocessing report written to: /tmp/Rtmp3B81G8/file2c21303b830b.md
 
 ``` r
 

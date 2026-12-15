@@ -16,6 +16,8 @@ library(SummarizedExperiment)
 ``` r
 
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 ```
 
@@ -45,8 +47,8 @@ not interpret the adjusted results as biological evidence.
 ``` r
 
 set.seed(666)
-colData(se)$demo_covariate <- rnorm(ncol(se))
-colData(se)$day_numeric <- as.numeric(sub("^Day", "", as.character(colData(se)$differentiation_day)))
+SummarizedExperiment::colData(se)$demo_covariate <- rnorm(ncol(se))
+SummarizedExperiment::colData(se)$day_numeric <- as.numeric(sub("^Day", "", as.character(SummarizedExperiment::colData(se)$differentiation_day)))
 a <- do_limma_binary(se, condition = "differentiation_day", control_group = "Day0", treatment_group = "Day28", covariates = "demo_covariate")
 b <- do_linear_model(se, predictor = "day_numeric", covariates = "demo_covariate")
 c <- do_anova(se, condition = "differentiation_day", covariates = "demo_covariate")

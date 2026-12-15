@@ -38,6 +38,8 @@ day 0 using the bundled SE labels.
 ``` r
 
 se <- ProtPipe2::load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- ProtPipe2::filter_proteins_by_percent(se, 60)
 ```
 
@@ -50,7 +52,7 @@ se <- ProtPipe2::filter_proteins_by_percent(se, 60)
 se <- ProtPipe2::median_normalize(ProtPipe2::log2_transform(se))
 set.seed(666)
 se <- se[sort(sample.int(nrow(se), min(200L, nrow(se)))), ]
-stopifnot(all(c("Day0", "Day28") %in% colData(se)$differentiation_day))
+stopifnot(all(c("Day0", "Day28") %in% SummarizedExperiment::colData(se)$differentiation_day))
 mask <- !is.finite(assay(se))
 sum(mask)
 ```

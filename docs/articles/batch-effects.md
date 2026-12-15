@@ -16,6 +16,8 @@ library(SummarizedExperiment)
 ``` r
 
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 ```
 
@@ -44,8 +46,8 @@ not evidence of a batch effect.
 
 ``` r
 
-groups <- as.character(colData(se)[[condition]])
-colData(se)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
+groups <- as.character(SummarizedExperiment::colData(se)[[condition]])
+SummarizedExperiment::colData(se)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
 d <- diagnose_batch(se, "DemoBatch", condition)
 d$association_table
 ```

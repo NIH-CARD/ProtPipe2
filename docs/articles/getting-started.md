@@ -226,7 +226,7 @@ report <- tempfile(fileext = ".md")
 tryCatch({
   generate_preprocessing_report(se_imputed, output_file = report)
 }, finally = unlink(report))
-#> Preprocessing report written to: /tmp/RtmpqC6Kd9/file237b4e07151c.md
+#> Preprocessing report written to: /tmp/RtmpROR5dF/file240b4552fad8.md
 ```
 
 ### Exporting a reproducible analysis bundle

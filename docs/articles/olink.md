@@ -831,7 +831,7 @@ report <- tempfile(fileext = ".md")
 ProtPipe2::generate_preprocessing_report(processed, output_file = report)
 ```
 
-    ## Preprocessing report written to: /tmp/RtmpzteBYW/file2a38108c9194.md
+    ## Preprocessing report written to: /tmp/Rtmp4qu8H2/file2ad8361024de.md
 
 ``` r
 
@@ -839,7 +839,7 @@ cat(readLines(report), sep = "\n")
 ```
 
     ## Warning in readLines(report): incomplete final line found on
-    ## '/tmp/RtmpzteBYW/file2a38108c9194.md'
+    ## '/tmp/Rtmp4qu8H2/file2ad8361024de.md'
 
     ## # Preprocessing Report
     ## 

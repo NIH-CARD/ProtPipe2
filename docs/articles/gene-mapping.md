@@ -16,6 +16,8 @@ library(SummarizedExperiment)
 ``` r
 
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 ```
 

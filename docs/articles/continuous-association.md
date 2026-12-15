@@ -16,6 +16,8 @@ library(SummarizedExperiment)
 ``` r
 
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 ```
 
@@ -43,8 +45,8 @@ predictor?
 
 ``` r
 
-colData(se)$day_numeric <- as.numeric(sub("^Day", "", as.character(colData(se)$differentiation_day)))
-stopifnot(all(is.finite(colData(se)$day_numeric)))
+SummarizedExperiment::colData(se)$day_numeric <- as.numeric(sub("^Day", "", as.character(SummarizedExperiment::colData(se)$differentiation_day)))
+stopifnot(all(is.finite(SummarizedExperiment::colData(se)$day_numeric)))
 s <- do_comparison_continuous(se, condition = "day_numeric")
 l <- do_linear_model(se, predictor = "day_numeric")
 head(s)

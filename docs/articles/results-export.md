@@ -16,6 +16,8 @@ library(SummarizedExperiment)
 ``` r
 
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 ```
 
@@ -50,7 +52,7 @@ dir.create(out)
 paths <- export_protpipe_results(se, output_dir = out)
 ```
 
-    ## Preprocessing report written to: /tmp/Rtmp3ju5nn/protpipe-export-2b34616156a9/protpipe_processing_report.md
+    ## Preprocessing report written to: /tmp/RtmpAcVO6K/protpipe-export-2be83a7bfa09/protpipe_processing_report.md
 
 ``` r
 
@@ -62,12 +64,12 @@ data.frame(file = basename(paths), bytes = file.info(paths)$size)
     ## 2         protpipe_features.tsv  146747
     ## 3          protpipe_samples.tsv     605
     ## 4 protpipe_processing_report.md     545
-    ## 5         protpipe_analysis.rds 2647474
+    ## 5         protpipe_analysis.rds 2647516
 
 ``` r
 
 restored <- readRDS(paths[["analysis"]])
-stopifnot(identical(assay(se), assay(restored)), identical(colData(se), colData(restored)), identical(metadata(se), metadata(restored)))
+stopifnot(identical(assay(se), assay(restored)), identical(SummarizedExperiment::colData(se), SummarizedExperiment::colData(restored)), identical(metadata(se), metadata(restored)))
 ```
 
 The RDS preserves the complete object, including additional assays and
@@ -81,7 +83,7 @@ cat(readLines(paths[["report"]]), sep = "\n")
 ```
 
     ## Warning in readLines(paths[["report"]]): incomplete final line found on
-    ## '/tmp/Rtmp3ju5nn/protpipe-export-2b34616156a9/protpipe_processing_report.md'
+    ## '/tmp/RtmpAcVO6K/protpipe-export-2be83a7bfa09/protpipe_processing_report.md'
 
     ## # Preprocessing Report
     ## 
