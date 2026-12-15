@@ -1,0 +1,53 @@
+---
+title: "Results export and reproducibility"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+condition <- "differentiation_day"
+```
+
+The bundled neuronal differentiation example uses illustrative preprocessing. Left-shift imputation assumes low-abundance missingness; it does not establish that mechanism.
+
+```{r}
+de <- do_limma_binary(se, condition = condition, control_group = "Day0", treatment_group = "Day28")
+```
+## Export the processed object and annotations
+
+```{r}
+out <- tempfile("protpipe-export-")
+dir.create(out)
+paths <- export_protpipe_results(se, output_dir = out)
+data.frame(file = basename(paths), bytes = file.info(paths)$size)
+restored <- readRDS(paths[["analysis"]])
+stopifnot(identical(assay(se), assay(restored)), identical(colData(se), colData(restored)), identical(metadata(se), metadata(restored)))
+```
+
+The RDS preserves the complete object, including additional assays and metadata. The abundance TSV is not a substitute for the full object.
+
+## Processing report and statistical results
+
+```{r}
+cat(readLines(paths[["report"]]), sep = "\n")
+write.table(de, file.path(out, "differential-results.tsv"), sep = "\t", row.names = FALSE)
+writeLines(capture.output(sessionInfo()), file.path(out, "session-info.txt"))
+list.files(out)
+unlink(out, recursive = TRUE)
+```
+
+The package export records preprocessing, not every statistical choice. Retain the analysis script, contrast, thresholds, input files, annotation versions and session information. Replace the temporary directory with an existing persistent directory for real analyses; overwrite is disabled by default.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

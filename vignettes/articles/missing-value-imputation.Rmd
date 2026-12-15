@@ -1,0 +1,91 @@
+---
+title: "Missing value imputation and sensitivity analysis"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+## Choose a missingness assumption
+
+| Method | Assumption and limitation |
+|---|---|
+| Mean / median | Protein-level central tendency; reduces variance. |
+| Minimum | Protein-level low observed value; may exaggerate group differences. |
+| Left shift (sample or protein) | Low-abundance missingness; stochastic and sensitive to shift and width. |
+| KNN | Similar protein profiles predict missing values; depends on neighbors and coverage. |
+| Random forest | Nonlinear prediction from observed data; computationally expensive. |
+| Fixed value | Explicit constant on the current scale; can create artificial ties. |
+
+Missingness mechanisms cannot be established from missingness rates alone. Do not automatically treat below-LOD NPX or below-buffer RFU as missing.
+
+## Prepare a shared MS subset
+
+Use a reproducible random subset of eligible proteins for computational feasibility, not selection by differential significance. Require at least 60% observed values and retain all samples. Compare day 28 versus day 0 using the bundled SE labels.
+
+```{r}
+se <- ProtPipe2::load_example_data("ms")
+se <- ProtPipe2::filter_proteins_by_percent(se, 60)
+se <- ProtPipe2::median_normalize(ProtPipe2::log2_transform(se))
+set.seed(666)
+se <- se[sort(sample.int(nrow(se), min(200L, nrow(se)))), ]
+stopifnot(all(c("Day0", "Day28") %in% colData(se)$differentiation_day))
+mask <- !is.finite(assay(se))
+sum(mask)
+```
+
+## Apply each method to the same input
+
+```{r}
+filled <- list(
+  mean = ProtPipe2::impute_mean(se),
+  median = ProtPipe2::impute_median(se),
+  minimum = ProtPipe2::impute_min(se, alpha = 1),
+  left_sample = ProtPipe2::impute_left_dist(se, method = "sample", seed = 666),
+  left_protein = ProtPipe2::impute_left_dist(se, method = "protein", seed = 666),
+  fixed = ProtPipe2::impute(se, value = 0),
+  knn = ProtPipe2::impute_knn(se, k = 10, seed = 666),
+  random_forest = ProtPipe2::impute_random_forest(se,
+    ntree = 50, maxiter = 3, seed = 666))
+```
+
+The reduced forest settings are for a quick demonstration, not optimized settings. Fixed zero is on the log2 scale and is not a measured zero intensity. Minimum uses alpha = 1 because multiplying negative log values does not necessarily lower them.
+
+## Compare distributions and PCA
+
+```{r}
+for (nm in names(filled)) {
+  x <- filled[[nm]]
+  print(nm)
+  print(ProtPipe2::plot_imputation_distribution(x, before = se)$plot)
+  if (all(is.finite(assay(x)))) {
+    print(ProtPipe2::plot_PCs(x, condition = "differentiation_day"))
+  }
+}
+```
+
+## Compare differential results
+
+```{r}
+results <- lapply(filled, function(x) ProtPipe2::do_limma_binary(x,
+  condition = "differentiation_day", control_group = "Day0",
+  treatment_group = "Day28"))
+summary_table <- data.frame(method = names(results),
+  tested = vapply(results, function(x) sum(is.finite(x$P.Value)), integer(1)),
+  BH_005 = vapply(results, function(x) sum(x$adj.P.Val <= 0.05,
+    na.rm = TRUE), integer(1)))
+summary_table
+barplot(setNames(summary_table$BH_005, summary_table$method),
+  las = 2, cex.names = 0.7, ylab = "Features with BH FDR <= 0.05")
+```
+
+Differences in discoveries and PCA are sensitivity results, not evidence that one method is more accurate. This subset has no known ground truth. Imputation does not propagate uncertainty into ordinary limma inference. Inspect proteins with entire groups missing before interpreting their effects. No imputation is also a valid strategy when the statistical method and coverage support it.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

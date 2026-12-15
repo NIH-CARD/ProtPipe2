@@ -1,0 +1,46 @@
+---
+title: "Quality control across platforms"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+## Inspect before preprocessing
+
+MS counts represent observed abundances; Olink detection uses LOD and QC information; SomaScan detection is buffer-referenced, not a validated LOD. Detection and missingness are not interchangeable. Inspect sample distributions, detection and correlation together; none alone proves sample failure.
+
+```{r}
+ms <- ProtPipe2::load_example_data("ms")
+dim(ms)
+ProtPipe2::plot_pg_counts(ms)
+ProtPipe2::plot_pg_intensities(ms)
+ProtPipe2::plot_CVs(ms, condition = "differentiation_day")
+ProtPipe2::plot_correlation_heatmap(ms)
+```
+
+CV is calculated on observed linear intensities within groups; it is not appropriate for NPX or log2-transformed values. Biological replicate CV includes biological variability. Correlations use available paired observations; different pairs may have different coverage.
+
+## Affinity platforms
+
+```{r}
+for (platform in c("olink", "somascan")) {
+  se <- ProtPipe2::load_example_data(platform)
+  print(platform)
+  print(dim(se))
+  print(head(ProtPipe2::get_detection_rates(se)))
+  print(ProtPipe2::plot_pg_counts(se))
+  print(ProtPipe2::plot_pg_intensities(se))
+}
+```
+
+Olink NPX is already log2-scaled; SomaScan RFU is linear. Retain reported below-reference values unless a separate, justified analysis policy specifies otherwise. Review plate, sample QC flags and metadata before excluding samples. See the platform workflows for complete analyses.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

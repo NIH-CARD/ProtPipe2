@@ -1,0 +1,69 @@
+---
+title: "Feature and sample filtering"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+## MS: global versus group-specific coverage
+
+```{r}
+se <- ProtPipe2::load_example_data("ms")
+filtered <- list(
+  global = ProtPipe2::filter_proteins_by_percent(se, 50),
+  any = ProtPipe2::filter_proteins_by_percent(se, 50,
+    condition_name = "differentiation_day", mode = "any"),
+  all = ProtPipe2::filter_proteins_by_percent(se, 50,
+    condition_name = "differentiation_day", mode = "all"))
+counts <- vapply(filtered, nrow, integer(1))
+counts
+barplot(counts, ylab = "Retained features")
+```
+
+Global uses all samples, any requires coverage in at least one group, and all requires coverage in every group. Any can retain condition-specific missingness but may increase dependence on imputation. All may exclude biologically relevant condition-specific proteins. Thresholds are examples, not defaults for every study.
+
+## Sample exclusion
+
+```{r}
+review <- ProtPipe2::filter_outlier_samples(se, sds = 3)
+setdiff(colnames(se), colnames(review))
+```
+
+Count-based outliers require review before exclusion. To remove a confirmed failed sample, use `exclude_samples(se, samples = ...)` with its actual identifier. Do not exclude samples solely to improve group separation.
+
+## Olink and SomaScan detection filtering
+
+```{r}
+for (platform in c("olink", "somascan")) {
+  x <- ProtPipe2::load_example_data(platform)
+  y <- ProtPipe2::filter_by_detection_rate(x,
+    feature_percent = 10, sample_percent = 10)
+  print(data.frame(platform, before_features = nrow(x),
+    after_features = nrow(y), before_samples = ncol(x),
+    after_samples = ncol(y)))
+  rates <- ProtPipe2::get_detection_rates(x, feature_percent = 10)
+  keep_features <- rates$detection_rate[rates$level == "Feature"] >= 10
+  keep_samples <- rates$detection_rate[rates$level == "Sample"] >= 10
+  expected <- x[keep_features, keep_samples]
+  stopifnot(identical(dim(y), dim(expected)),
+            identical(dimnames(y), dimnames(expected)))
+  for (nm in assayNames(x)) {
+    stopifnot(identical(as.matrix(assay(y, nm)),
+                        as.matrix(assay(expected, nm))))
+  }
+}
+```
+
+Features are filtered first, then sample detection is recalculated among retained features. The abundance values are not censored by this operation. The permissive 10% thresholds demonstrate the API; choose thresholds using study QC and sensitivity analysis.
+
+`apply_min_intensity()` instead converts values below a specified threshold to missing values for single-assay objects. `lod_filter()` is a separate censoring operation; do not confuse it with detection filtering or use a buffer reference as a validated LOD.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

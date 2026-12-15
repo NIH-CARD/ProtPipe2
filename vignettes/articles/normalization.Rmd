@@ -1,0 +1,40 @@
+---
+title: "Transformation and normalization"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+```
+
+## Compare the same MS data before and after normalization
+
+```{r}
+se <- ProtPipe2::load_example_data("ms")
+se <- ProtPipe2::filter_proteins_by_percent(se, 50)
+log_se <- ProtPipe2::log2_transform(se)
+mean_se <- ProtPipe2::mean_normalize(log_se)
+median_se <- ProtPipe2::median_normalize(log_se)
+for (nm in c("log_se", "mean_se", "median_se")) {
+  print(nm)
+  print(ProtPipe2::plot_pg_intensities(get(nm)))
+}
+```
+
+The log2 transformation uses log2(x + 1). Mean and median normalization align sample centers: additive centering after the recorded log2 transformation, multiplicative scaling on linear data. Median is less sensitive to extreme values; both assume that global shifts are predominantly technical.
+
+```{r}
+centers <- function(x) apply(assay(x), 2, median, na.rm = TRUE)
+boxplot(list(log2 = centers(log_se), mean = centers(mean_se),
+  median = centers(median_se)), ylab = "Sample median abundance")
+```
+
+Aligned distributions do not prove biological signal preservation. Do not normalize away expected global biological changes. Olink NPX is already log2-scaled and vendor-normalized; do not log-transform it again. SomaScan RFU may be log2-transformed once. Additional normalization of vendor-processed affinity data needs justification. In particular, do not assume an externally log-scaled object has the package's recorded transformation history.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

@@ -1,18 +1,46 @@
 url: https://nih-card.github.io/ProtPipe2/docs/
-
 template:
   bootstrap: 5
-
 navbar:
   structure:
-    left: [intro, articles, workflows, statistics, reference, news]
-    right: [search, github]
+    left:
+    - intro
+    - articles
+    - workflows
+    - statistics
+    - reference
+    - news
+    right:
+    - shiny
+    - project
+    - search
+    - github
   components:
     articles:
       text: Articles
       menu:
       - text: Analysis overview
         href: articles/analysis-overview.html
+      - text: Quality control
+        href: articles/quality-control.html
+      - text: Data filtering
+        href: articles/data-filtering.html
+      - text: Transformation and normalization
+        href: articles/normalization.html
+      - text: Missing value imputation
+        href: articles/missing-value-imputation.html
+      - text: Batch effects and correction
+        href: articles/batch-effects.html
+      - text: Clustering and dimensionality reduction
+        href: articles/clustering.html
+      - text: Protein abundance visualization
+        href: articles/protein-visualization.html
+      - text: Gene mapping and feature identity
+        href: articles/gene-mapping.html
+      - text: Pathway enrichment
+        href: articles/pathway-enrichment.html
+      - text: Results export and reproducibility
+        href: articles/results-export.html
     workflows:
       text: Workflows
       menu:
@@ -35,7 +63,16 @@ navbar:
         href: articles/continuous-association.html
       - text: Covariate adjustment
         href: articles/covariate-adjustment.html
-
+    shiny:
+      text: Launch Shiny App
+      href: https://niacard.shinyapps.io/ProtPipe_shiny/
+    project:
+      text: Project home
+      href: https://nih-card.github.io/ProtPipe2/
+    github:
+      icon: fab fa-github
+      aria-label: GitHub repository
+      href: https://github.com/NIH-CARD/ProtPipe2
 articles:
 - title: Getting started
   contents:
@@ -43,6 +80,16 @@ articles:
 - title: Articles
   contents:
   - articles/analysis-overview
+  - articles/quality-control
+  - articles/data-filtering
+  - articles/normalization
+  - articles/missing-value-imputation
+  - articles/batch-effects
+  - articles/clustering
+  - articles/protein-visualization
+  - articles/gene-mapping
+  - articles/pathway-enrichment
+  - articles/results-export
 - title: Workflows
   contents:
   - articles/mass-spectrometry

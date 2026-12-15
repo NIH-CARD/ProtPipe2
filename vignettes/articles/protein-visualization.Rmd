@@ -1,0 +1,50 @@
+---
+title: "Protein abundance visualization"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+condition <- "differentiation_day"
+```
+
+The bundled neuronal differentiation example uses illustrative preprocessing. Left-shift imputation assumes low-abundance missingness; it does not establish that mechanism.
+
+```{r}
+de <- do_limma_binary(se, condition = condition, control_group = "Day0", treatment_group = "Day28")
+```
+## Select features without ambiguous labels
+
+```{r}
+labels <- as.character(rowData(se)[["PG.Genes"]])
+valid <- !is.na(labels) & nzchar(labels) & !duplicated(tolower(labels)) & !duplicated(tolower(labels), fromLast = TRUE)
+selected <- head(labels[valid], 10)
+selected
+compare_protein(se, selected[1], prot_meta_col = "PG.Genes", condition = condition, selected_groups = c("Day0", "Day28"))
+```
+
+These are illustrative features, not validated biomarkers. The abundance axis uses processed values. Plot-level comparisons do not replace the primary model.
+
+## Heatmaps
+
+```{r}
+plot_proteomics_heatmap(se, protmeta_col = "PG.Genes", genes = selected, condition = condition)
+plot_proteomics_heatmap(se, protmeta_col = "PG.Genes", genes = selected, condition = condition, cluster_rows = TRUE, cluster_cols = TRUE)
+plot_volcano(de, label_col = "PG.Genes")
+```
+
+Row standardization shows relative patterns, not absolute abundance differences between proteins. Constant rows have undefined standardized values. Inspect missingness and feature identity before interpreting colors. Volcano thresholds combine effect size and adjusted significance.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

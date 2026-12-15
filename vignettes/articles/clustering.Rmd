@@ -1,0 +1,52 @@
+---
+title: "Clustering and dimensionality reduction"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+condition <- "differentiation_day"
+```
+
+The bundled neuronal differentiation example uses illustrative preprocessing. Left-shift imputation assumes low-abundance missingness; it does not establish that mechanism.
+
+## PCA
+
+```{r}
+plot_PCs(se, condition = condition)
+plot_PCs(se, condition = condition, pc_x = "PC2", pc_y = "PC3")
+```
+
+PCA summarizes linear variation in centered and scaled measurements. Axis percentages describe explained variance, not classification accuracy.
+
+## UMAP
+
+```{r}
+plot_umap(se, condition = condition, neighbors = 15, seed = 666)
+plot_umap(se, condition = condition, neighbors = 5, seed = 666)
+```
+
+Neighbor count changes the local/global trade-off. Distances between separated clusters are not quantitative effect estimates.
+
+## Hierarchical clustering
+
+```{r}
+plot_hierarchical_cluster(se)
+plot_hierarchical_cluster(se, hclust_method = "average")
+```
+
+Linkage changes the dendrogram. Inspect preprocessing and sample metadata before interpreting clusters. Complete measurements are required; a complete-case preview and an imputed formal analysis may differ.
+
+## Session information
+
+```{r}
+sessionInfo()
+```

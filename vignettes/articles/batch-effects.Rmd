@@ -1,0 +1,53 @@
+---
+title: "Batch effects and correction"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+condition <- "differentiation_day"
+```
+
+The bundled neuronal differentiation example uses illustrative preprocessing. Left-shift imputation assumes low-abundance missingness; it does not establish that mechanism.
+
+## Diagnose before correcting
+
+Synthetic batch labels alternate within each differentiation group. They are not real experimental batches. The example demonstrates diagnostics, not evidence of a batch effect.
+
+```{r}
+groups <- as.character(colData(se)[[condition]])
+colData(se)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
+d <- diagnose_batch(se, "DemoBatch", condition)
+d$association_table
+d$design_diagnostics
+print(d$heatmap)
+for (p in d$composition_plots) print(p)
+```
+
+Inspect group composition, association strength and residual degrees of freedom. A full-rank design is necessary but does not rule out confounding.
+
+## Correct and compare
+
+```{r}
+stopifnot(isTRUE(d$design_diagnostics$full_rank), d$design_diagnostics$residual_df > 0)
+corrected <- batch_correct(se, "DemoBatch", bio_variables = condition)
+p <- compare_batch_pca(se, corrected, "DemoBatch", condition)
+print(p$before)
+print(p$after)
+```
+
+PCA changes are descriptive, not proof of biological preservation. For inference, prefer including real batch variables in the statistical model when estimable. Do not correct the same batch twice. See [covariate adjustment](covariate-adjustment.html).
+
+## Session information
+
+```{r}
+sessionInfo()
+```

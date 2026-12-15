@@ -1,0 +1,46 @@
+---
+title: "Gene mapping and feature identity"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+condition <- "differentiation_day"
+```
+
+The bundled neuronal differentiation example uses illustrative preprocessing. Left-shift imputation assumes low-abundance missingness; it does not establish that mechanism.
+
+```{r}
+de <- do_limma_binary(se, condition = condition, control_group = "Day0", treatment_group = "Day28")
+```
+## Map feature annotations
+
+```{r}
+mapped <- add_entrez(de, gene_col = "PG.Genes", uniprot_col = "PG.ProteinGroups")
+table(mapped$entrez_mapping_status, useNA = "always")
+head(mapped[, c("PG.Genes", "PG.ProteinGroups", "entrez_mapping_status", "uniprot_entrez_candidates", "symbol_entrez_candidates")])
+```
+
+UniProt is prioritized, with gene-symbol fallback where appropriate. Ambiguous gene mappings are not resolved by arbitrarily selecting the first symbol. Feature-level statistics remain separate from gene-level interpretation.
+
+## Inspect mapping conflicts
+
+```{r}
+head(mapped[mapped$uniprot_entrez_candidates != mapped$symbol_entrez_candidates, c("PG.Genes", "uniprot_entrez_candidates", "symbol_entrez_candidates", "entrez_mapping_status")])
+```
+
+Multiple protein groups or affinity reagents may represent one gene. Mapping coverage is not mapping accuracy. Use the pathway diagnostics to inspect duplicate features and the final gene universe. See [pathway enrichment](pathway-enrichment.html).
+
+## Session information
+
+```{r}
+sessionInfo()
+```

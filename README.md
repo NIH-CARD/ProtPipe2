@@ -6,7 +6,13 @@
 
 ProtPipe2 provides reproducible downstream proteomics analysis for processed mass spectrometry, Olink NPX and SomaScan ADAT data through a unified `SummarizedExperiment` workflow. It supports quality control, preprocessing, statistical comparisons, pathway enrichment and visualization, with an accompanying Shiny interface.
 
-![](man/figures/graphical_abstract.png)
+![Overview of the ProtPipe2 proteomics analysis workflow](man/figures/graphical_abstract.png)
+
+## Access ProtPipe2
+
+- [Launch Shiny App](https://niacard.shinyapps.io/ProtPipe_shiny/) — interactive analysis without coding.
+- [Documentation and workflows](https://nih-card.github.io/ProtPipe2/docs/) — tutorials and function reference.
+- [Project home](https://nih-card.github.io/ProtPipe2/) — all access options.
 
 ## Installation
 
@@ -32,10 +38,10 @@ plot_pg_counts(se)
 
 ## Documentation and workflows
 
-- [Getting started](https://nih-card.github.io/ProtPipe2/articles/getting-started.html): a complete example analysis using bundled MS data.
-- [Analysis overview](https://nih-card.github.io/ProtPipe2/articles/analysis-overview.html): platform-specific detection, missingness, statistical models and pathway interpretation.
-- [Function reference](https://nih-card.github.io/ProtPipe2/reference/index.html): arguments, return values and examples.
-- [Documentation website](https://nih-card.github.io/ProtPipe2/): tutorials and Shiny access information.
+- [Getting started](https://nih-card.github.io/ProtPipe2/docs/articles/getting-started.html): a complete example analysis using bundled MS data.
+- [Analysis overview](https://nih-card.github.io/ProtPipe2/docs/articles/analysis-overview.html): platform-specific detection, missingness, statistical models and pathway interpretation.
+- [Function reference](https://nih-card.github.io/ProtPipe2/docs/reference/index.html): arguments, return values and examples.
+- [Documentation website](https://nih-card.github.io/ProtPipe2/docs/): all tutorials and function reference.
 
 ## Citation
 

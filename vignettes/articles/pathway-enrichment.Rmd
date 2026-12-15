@@ -1,0 +1,52 @@
+---
+title: "Pathway enrichment"
+output: rmarkdown::html_document
+---
+
+```{r setup}
+library(ProtPipe2)
+library(SummarizedExperiment)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 5)
+se <- load_example_data("ms")
+se <- filter_proteins_by_percent(se, 50)
+se <- log2_transform(se)
+se <- median_normalize(se)
+se <- impute_left_dist(se, method = "sample", seed = 666)
+stopifnot(all(is.finite(assay(se))))
+condition <- "differentiation_day"
+```
+
+The bundled neuronal differentiation example uses illustrative preprocessing. Left-shift imputation assumes low-abundance missingness; it does not establish that mechanism.
+
+```{r}
+de <- do_limma_binary(se, condition = condition, control_group = "Day0", treatment_group = "Day28")
+```
+## Directional ORA and GSEA
+
+```{r}
+p <- enrich_pathways(de, gene_col = "PG.Genes", uniprot_col = "PG.ProteinGroups", lfc_threshold = .5, fdr_threshold = .05, source = "go", run_gsea = TRUE, run_kegg = FALSE)
+names(p$results)
+p$results$mapping_summary
+head(p$results$ora_gene_input)
+head(p$results$gsea_gene_input)
+for (g in p$plots) if (inherits(g, "ggplot")) print(g)
+```
+
+ORA uses unique mapped genes from valid tested features, restricted to the annotation universe. Conflicting directional assignments are excluded from directional foregrounds. GSEA summarizes duplicate gene ranking statistics by their median. Tied ranks and imputation sensitivity can affect results. Empty results are valid.
+
+## Omnibus ORA
+
+```{r}
+a <- do_anova(se, condition = condition)
+q <- enrich_pathways(a, gene_col = "PG.Genes", uniprot_col = "PG.ProteinGroups", mode = "overall", fdr_threshold = .05, run_gsea = FALSE, run_kegg = FALSE)
+head(q$results$ora_gene_input)
+for (g in q$plots) if (inherits(g, "ggplot")) print(g)
+```
+
+An omnibus F test has no single direction; use non-directional ORA, not signed GSEA. KEGG requires network access and is not run during this website build. Custom gene sets require consistent identifiers and a documented annotation version.
+
+## Session information
+
+```{r}
+sessionInfo()
+```
