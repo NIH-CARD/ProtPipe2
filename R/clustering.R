@@ -73,6 +73,7 @@ setMethod("plot_PCs", "SummarizedExperiment",
             pca_results <- get_PCs(object, condition = condition)
 
             pca_df <- pca_results$components
+            pca_df$Condition <- plot_group_factor(pca_df$Condition)
             pca_summary <- pca_results$summary
 
             # Check if the requested PCs are available
@@ -209,6 +210,7 @@ setMethod("plot_umap", "SummarizedExperiment",
               neighbors = neighbors, seed = seed, ...
             )
 
+            umap_df$Condition <- plot_group_factor(umap_df$Condition)
             # Step 2: Create the plot
             p <- ggplot2::ggplot(
               umap_df,

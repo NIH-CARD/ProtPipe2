@@ -14,6 +14,8 @@ library(SummarizedExperiment)
 
 ```{r}
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 se <- log2_transform(se)
 se <- median_normalize(se)
@@ -29,8 +31,8 @@ The bundled neuronal differentiation example uses illustrative preprocessing. Le
 Synthetic batch labels alternate within each differentiation group. They are not real experimental batches. The example demonstrates diagnostics, not evidence of a batch effect.
 
 ```{r}
-groups <- as.character(colData(se)[[condition]])
-colData(se)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
+groups <- as.character(SummarizedExperiment::colData(se)[[condition]])
+SummarizedExperiment::colData(se)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
 d <- diagnose_batch(se, "DemoBatch", condition)
 d$association_table
 d$design_diagnostics

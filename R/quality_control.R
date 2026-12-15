@@ -26,7 +26,8 @@ setMethod("plot_pg_counts", "SummarizedExperiment",
             pgcounts$LabelY <- pgcounts$Protein_Groups +
               (0.05 * max(pgcounts$Protein_Groups))
 
-            # Order samples by ascending counts
+            pgcounts$Sample <- factor(pgcounts$Sample, levels = plot_sample_levels(object))
+            # Preserve sample order
             n_samples <- nrow(pgcounts)
             if (is.null(condition)){
               if (n_samples > 20) {
@@ -56,11 +57,12 @@ setMethod("plot_pg_counts", "SummarizedExperiment",
                 pgcounts <- pgcounts %>%
                   dplyr::left_join(condition_file, by = "Sample") %>%
                   dplyr::rename(Condition = !!rlang::sym(condition))  # Rename the dynamic column to 'Condition'
+                pgcounts$Condition <- plot_group_factor(pgcounts$Condition)
                 summary_data <- pgcounts %>%
                   dplyr::group_by(Condition) %>%
                   dplyr::summarize(mean = mean(Protein_Groups), sd = sd(Protein_Groups)) %>%
                   dplyr::arrange(Condition)
-                p=ggplot2::ggplot(summary_data, ggplot2::aes(x=as.factor(Condition), y=mean)) +
+                p=ggplot2::ggplot(summary_data, ggplot2::aes(x=Condition, y=mean)) +
                   ggplot2::geom_bar(stat="identity",fill="#67a9cf", position= ggplot2::position_dodge())+
                   ggplot2::theme_classic()+
                   ggplot2::geom_errorbar(ggplot2::aes(ymin=mean-sd, ymax=mean+sd), width=.2,
@@ -105,7 +107,7 @@ setMethod("plot_pg_intensities", "SummarizedExperiment",
 
             dat_long$Sample <- factor(
               dat_long$Sample,
-              levels = colnames(assay_matrix)
+              levels = plot_sample_levels(object)
             )
             overall_median <- stats::quantile(
               dat_long$DisplayIntensity, 0.50, na.rm = TRUE
@@ -159,6 +161,7 @@ setMethod("plot_pg_intensity_density", "SummarizedExperiment",
             if (!nrow(dat_long)) {
               stop("No finite intensities are available for plotting.", call. = FALSE)
             }
+            dat_long$Sample <- factor(dat_long$Sample, levels = plot_sample_levels(object))
             ggplot2::ggplot(
               dat_long,
               ggplot2::aes(x = .data$DisplayIntensity, colour = .data$Sample)
@@ -236,7 +239,8 @@ setMethod("plot_CVs", "SummarizedExperiment",
             plot_type <- match.arg(plot_type, choices = c("violin", "jitter"))
 
             cv_df <- get_CVs(object, condition, min_samples = min_samples)
-            groups <- unique(cv_df$Condition)
+            groups <- plot_group_levels(colData(object)[[condition]])
+            groups <- intersect(groups, cv_df$Condition)
             cv_df <- cv_df[is.finite(cv_df$CV), , drop = FALSE]
             cv_df$Condition <- factor(cv_df$Condition, levels = groups)
             p <- ggplot2::ggplot(cv_df, ggplot2::aes(x = Condition, y = CV)) +
@@ -312,8 +316,8 @@ setMethod("plot_correlation_heatmap", "SummarizedExperiment",
             # --- 2. Determine Sample Order ---
             metadata <- as.data.frame(colData(object))
 
-            # Default order is sorted sample names
-            sample_order <- sort(rownames(metadata))
+            # Default order follows the assay
+            sample_order <- rownames(metadata)
 
             if (!is.null(order_by)) {
               if (!order_by %in% names(metadata)) {
@@ -332,14 +336,16 @@ setMethod("plot_correlation_heatmap", "SummarizedExperiment",
               numeric_part <- as.numeric(digits)
 
               # If the numeric conversion was successful (i.e., we found numbers), sort by them.
-              if (!all(is.na(numeric_part))) {
+              if (is.factor(ordering_vector)) {
+                sample_order <- rownames(metadata)[order(ordering_vector)]
+              } else if (!all(is.na(numeric_part))) {
                 cat("Numeric values detected in ordering variable. Applying natural sort.\n")
                 # Order the sample names based on the extracted numeric values
                 sample_order <- rownames(metadata)[order(numeric_part)]
               } else {
                 # Otherwise, if no numbers were found, fall back to the default alphanumeric sort.
                 cat("No numeric values detected in ordering variable. Applying alphanumeric sort.\n")
-                sample_order <- rownames(metadata)[order(ordering_vector)]
+                sample_order <- rownames(metadata)[order(plot_group_factor(ordering_vector))]
               }
               # -------------------------------------------------------------------- #
             }

@@ -14,6 +14,8 @@ library(SummarizedExperiment)
 
 ```{r}
 se <- load_example_data("ms")
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("Day0", "Day03", "Day07", "Day10", "Day14", "Day21", "Day28"))
 se <- filter_proteins_by_percent(se, 50)
 se <- log2_transform(se)
 se <- median_normalize(se)
@@ -35,7 +37,7 @@ dir.create(out)
 paths <- export_protpipe_results(se, output_dir = out)
 data.frame(file = basename(paths), bytes = file.info(paths)$size)
 restored <- readRDS(paths[["analysis"]])
-stopifnot(identical(assay(se), assay(restored)), identical(colData(se), colData(restored)), identical(metadata(se), metadata(restored)))
+stopifnot(identical(assay(se), assay(restored)), identical(SummarizedExperiment::colData(se), SummarizedExperiment::colData(restored)), identical(metadata(se), metadata(restored)))
 ```
 
 The RDS preserves the complete object, including additional assays and metadata. The abundance TSV is not a substitute for the full object.

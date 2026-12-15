@@ -26,12 +26,15 @@ head(inputs$sample_metadata)
 se <- ProtPipe2::create_se(inputs$intensities,
   sample_metadata = inputs$sample_metadata,
   intensity_cols = inputs$sample_metadata$SampleID)
+SummarizedExperiment::colData(se)$differentiation_day <- factor(SummarizedExperiment::colData(se)$differentiation_day,
+  levels = c("day_0", "day_3", "day_7", "day_10", "day_14", "day_21", "day_28"))
+se <- se[, order(SummarizedExperiment::colData(se)$differentiation_day)]
 ```
 ## Inspect the imported data
 
 ```{r}
 dim(se)
-head(as.data.frame(colData(se)))
+head(as.data.frame(SummarizedExperiment::colData(se)))
 head(as.data.frame(rowData(se)))
 assayNames(se)
 ProtPipe2::plot_pg_counts(se)
@@ -103,8 +106,8 @@ The following batch labels are synthetic, alternating within each group. They de
 ```{r}
 condition <- "differentiation_day"
 batch_demo <- processed
-groups <- as.character(colData(batch_demo)[[condition]])
-colData(batch_demo)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
+groups <- as.character(SummarizedExperiment::colData(batch_demo)[[condition]])
+SummarizedExperiment::colData(batch_demo)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
 if (!anyNA(groups)) {
   diagnostic <- ProtPipe2::diagnose_batch(batch_demo, "DemoBatch", condition)
   print(diagnostic$association_table)
@@ -128,9 +131,9 @@ stopifnot(all(is.finite(assay(processed))))
 ProtPipe2::plot_PCs(processed, condition = "differentiation_day")
 ProtPipe2::plot_umap(processed, condition = "differentiation_day", seed = 666)
 ProtPipe2::plot_hierarchical_cluster(processed)
-table(colData(processed)[["differentiation_day"]])
+table(SummarizedExperiment::colData(processed)[["differentiation_day"]])
 stopifnot(all(c("day_0", "day_28") %in%
-  as.character(colData(processed)[["differentiation_day"]])))
+  as.character(SummarizedExperiment::colData(processed)[["differentiation_day"]])))
 de <- ProtPipe2::do_limma_binary(processed,
   condition = "differentiation_day", control_group = "day_0",
   treatment_group = "day_28")

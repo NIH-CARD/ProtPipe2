@@ -43,6 +43,7 @@ setMethod("compare_protein",
             )
 
 
+            plotting_df$SampleID <- factor(plotting_df$SampleID, levels = colnames(object))
             # --- Plotting Logic ---
 
             # Case 1: No condition provided, plot individual samples
@@ -105,7 +106,7 @@ setMethod("compare_protein",
               if (!is.null(selected_groups)) {
                 plotting_df[[condition]] <- factor(plotting_df[[condition]], levels = selected_groups)
               } else {
-                plotting_df[[condition]] <- factor(plotting_df[[condition]])
+                plotting_df[[condition]] <- plot_group_factor(plotting_df[[condition]])
               }
 
               groups <- unique(na.omit(plotting_df[[condition]]))
