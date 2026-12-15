@@ -4,15 +4,25 @@ pkgdown_sha: ~
 articles:
   articles/analysis-overview: analysis-overview.html
   articles/anova: anova.html
+  articles/batch-effects: batch-effects.html
   articles/choosing-statistical-method: choosing-statistical-method.html
+  articles/clustering: clustering.html
   articles/continuous-association: continuous-association.html
   articles/covariate-adjustment: covariate-adjustment.html
+  articles/data-filtering: data-filtering.html
+  articles/gene-mapping: gene-mapping.html
   getting-started: getting-started.html
   articles/mass-spectrometry: mass-spectrometry.html
+  articles/missing-value-imputation: missing-value-imputation.html
+  articles/normalization: normalization.html
   articles/olink: olink.html
+  articles/pathway-enrichment: pathway-enrichment.html
+  articles/protein-visualization: protein-visualization.html
+  articles/quality-control: quality-control.html
+  articles/results-export: results-export.html
   articles/somascan: somascan.html
   articles/two-group: two-group.html
-last_built: 2026-12-14T21:17Z
+last_built: 2026-12-15T15:22Z
 urls:
   reference: https://nih-card.github.io/ProtPipe2/docs/reference
   article: https://nih-card.github.io/ProtPipe2/docs/articles

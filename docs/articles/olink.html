@@ -32,6 +32,16 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/analysis-overview.html">Analysis overview</a></li>
+    <li><a class="dropdown-item" href="../articles/quality-control.html">Quality control</a></li>
+    <li><a class="dropdown-item" href="../articles/data-filtering.html">Data filtering</a></li>
+    <li><a class="dropdown-item" href="../articles/normalization.html">Transformation and normalization</a></li>
+    <li><a class="dropdown-item" href="../articles/missing-value-imputation.html">Missing value imputation</a></li>
+    <li><a class="dropdown-item" href="../articles/batch-effects.html">Batch effects and correction</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering.html">Clustering and dimensionality reduction</a></li>
+    <li><a class="dropdown-item" href="../articles/protein-visualization.html">Protein abundance visualization</a></li>
+    <li><a class="dropdown-item" href="../articles/gene-mapping.html">Gene mapping and feature identity</a></li>
+    <li><a class="dropdown-item" href="../articles/pathway-enrichment.html">Pathway enrichment</a></li>
+    <li><a class="dropdown-item" href="../articles/results-export.html">Results export and reproducibility</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -56,10 +66,12 @@
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
+<li class="nav-item"><a class="external-link nav-link" href="https://niacard.shinyapps.io/ProtPipe_shiny/">Launch Shiny App</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://nih-card.github.io/ProtPipe2/">Project home</a></li>
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/nih-card/ProtPipe2/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/NIH-CARD/ProtPipe2" aria-label="GitHub repository"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -82,6 +94,10 @@
 
     
     
+<p><a href="https://niacard.shinyapps.io/ProtPipe_shiny/" class="external-link">Launch Shiny
+App</a> | <a href="https://github.com/NIH-CARD/ProtPipe2" class="external-link">GitHub
+repository</a> | <a href="https://nih-card.github.io/ProtPipe2/" class="external-link">Project
+home</a></p>
 <div class="section level2">
 <h2 id="scientific-question-and-data">Scientific question and data<a class="anchor" aria-label="anchor" href="#scientific-question-and-data"></a>
 </h2>
@@ -172,16 +188,26 @@ dependency before rendering this article.</p>
 <h2 id="import">Import<a class="anchor" aria-label="anchor" href="#import"></a>
 </h2>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/load_example_data.html">load_example_data</a></span><span class="op">(</span><span class="st">"olink"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">manifest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"manifest.tsv"</span>, package <span class="op">=</span> <span class="st">"ProtPipe2"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">manifest</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   SampleID  Batch Age  Condition</span></span>
+<span><span class="co">## 1       A1 Batch1  55 TreatmentA</span></span>
+<span><span class="co">## 2       A2 Batch1  56 TreatmentA</span></span>
+<span><span class="co">## 3       A3 Batch1  51 TreatmentA</span></span>
+<span><span class="co">## 4       A4 Batch1  34 TreatmentA</span></span>
+<span><span class="co">## 5       A5 Batch2  52 TreatmentB</span></span>
+<span><span class="co">## 6       A6 Batch2  61    Control</span></span></code></pre>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/create_se_from_olink.html">create_se_from_olink</a></span><span class="op">(</span><span class="fu">OlinkAnalyze</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/OlinkAnalyze/man/npx_data1.html" class="external-link">npx_data1</a></span>, condition <span class="op">=</span> <span class="va">manifest</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Excluded 3 Olink sample(s) with QC warnings.</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 id="inspect-the-imported-data">Inspect the imported data<a class="anchor" aria-label="anchor" href="#inspect-the-imported-data"></a>
 </h2>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 184 155</span></span></code></pre>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##      Batch Age  Condition base_condition</span></span>
 <span><span class="co">## A1  Batch1  55 TreatmentA             A1</span></span>
@@ -190,7 +216,7 @@ dependency before rendering this article.</p>
 <span><span class="co">## A12 Batch2  57 TreatmentB            A12</span></span>
 <span><span class="co">## A13 Batch2  61 TreatmentB            A13</span></span>
 <span><span class="co">## A14 Batch2  59 TreatmentA            A14</span></span></code></pre>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   Protein_Group  Genes  OlinkID       LOD</span></span>
 <span><span class="co">## 1        O00300    OPG OID00479 0.0000000</span></span>
@@ -199,49 +225,507 @@ dependency before rendering this article.</p>
 <span><span class="co">## 4        O14786   NRP1 OID01217 0.1563203</span></span>
 <span><span class="co">## 5        O14788 TRANCE OID00521 0.0000000</span></span>
 <span><span class="co">## 6        O15031 PLXNB2 OID01218 0.2607810</span></span></code></pre>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assayNames</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "intensities" "detected"</span></span></code></pre>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_counts.html">plot_pg_counts</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="olink_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="olink_files/figure-html/unnamed-chunk-3-2.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_correlation_heatmap.html">plot_correlation_heatmap</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="olink_files/figure-html/unnamed-chunk-3-3.png" class="r-plt" alt="" width="768"></p>
 <p>Inspect sample counts and distributions before selecting exclusions.
-Correlation alone does not establish sample quality. ## Detection and
-preprocessing</p>
-<p>NPX is already on the log2 scale. Do not transform again. Detection
-is stored separately from abundance. Olink uses LOD and assay QC
-information. The 10% minimum detection thresholds below are deliberately
-permissive and illustrative, not universal recommendations.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/MatrixGenerics/man/rowMeans.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">se</span>, <span class="st">"detected"</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+Correlation alone does not establish sample quality. ## Detection rate
+and intensity thresholds</p>
+<p>NPX detection uses plate-specific LOD and assay QC flags. Below-LOD
+NPX values are retained. CV on NPX is not appropriate because NPX is
+already logarithmic.</p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/get_detection_rates.html">get_detection_rates</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##     level id detection_rate</span></span>
+<span><span class="co">## 1 Feature  1       99.35484</span></span>
+<span><span class="co">## 2 Feature  2       98.06452</span></span>
+<span><span class="co">## 3 Feature  3       94.19355</span></span>
+<span><span class="co">## 4 Feature  4       98.06452</span></span>
+<span><span class="co">## 5 Feature  5       94.83871</span></span>
+<span><span class="co">## 6 Feature  6       98.06452</span></span></code></pre>
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_detection_rates.html">plot_detection_rates</a></span><span class="op">(</span><span class="va">se</span>, feature_percent <span class="op">=</span> <span class="fl">10</span>, sample_percent <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">thresholded</span> <span class="op">&lt;-</span> <span class="va">se</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/MatrixGenerics/man/rowMeans.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">se</span>, <span class="st">"detected"</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
 <span><span class="co">##  0.8968  0.9226  0.9419  0.9464  0.9742  1.0000</span></span></code></pre>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">se</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co"># For this complete-case demonstration, retain finite rows only.</span></span>
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   Protein_Group  Genes  OlinkID       LOD</span></span>
+<span><span class="co">## 1        O00300    OPG OID00479 0.0000000</span></span>
+<span><span class="co">## 2        O00533   CHL1 OID01216 2.3684666</span></span>
+<span><span class="co">## 3        O14625 CXCL11 OID00486 0.0000000</span></span>
+<span><span class="co">## 4        O14786   NRP1 OID01217 0.1563203</span></span>
+<span><span class="co">## 5        O14788 TRANCE OID00521 0.0000000</span></span>
+<span><span class="co">## 6        O15031 PLXNB2 OID01218 0.2607810</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="protein-filtering-and-sample-filtering">Protein filtering and sample filtering<a class="anchor" aria-label="anchor" href="#protein-filtering-and-sample-filtering"></a>
+</h2>
+<p>These permissive thresholds illustrate the workflow, not universal
+recommendations. Sample detection is recalculated after feature
+filtering.</p>
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">thresholded</span>, feature_percent <span class="op">=</span> <span class="fl">10</span>, sample_percent <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_detection_rates.html">plot_detection_rates</a></span><span class="op">(</span><span class="va">features</span>, feature_percent <span class="op">=</span> <span class="fl">0</span>, sample_percent <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">filtered</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">features</span>, feature_percent <span class="op">=</span> <span class="fl">0</span>, sample_percent <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>imported <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span>, feature_filtered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, sample_filtered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##                  [,1] [,2]</span></span>
+<span><span class="co">## imported          184  155</span></span>
+<span><span class="co">## feature_filtered  184  155</span></span>
+<span><span class="co">## sample_filtered   184  155</span></span></code></pre>
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## character(0)</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="transformation-and-normalization">Transformation and normalization<a class="anchor" aria-label="anchor" href="#transformation-and-normalization"></a>
+</h2>
+<p>NPX is already log2-scaled; skip transformation.</p>
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">transformed</span> <span class="op">&lt;-</span> <span class="va">filtered</span></span></code></pre></div>
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mean_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/mean_normalize.html">mean_normalize</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span>
+<span><span class="va">median_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/median_normalize.html">median_normalize</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span>
+<span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">mean_demo</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-8-2.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">median_demo</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-8-3.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="va">transformed</span></span></code></pre></div>
+<p>Additional normalization is demonstrated but not applied to the main
+vendor-processed workflow. ## Missing-value imputation</p>
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 0</span></span></code></pre>
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">before_imputation</span> <span class="op">&lt;-</span> <span class="va">processed</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">imputation_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/impute_mean.html">impute_mean</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">imputation_demo</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co"># Main workflow retains reported values and uses complete features.</span></span>
 <span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="va">processed</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/MatrixGenerics/man/rowSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 184 155</span></span></code></pre>
-<p>Complete-case filtering can favor high-detection features. No
-imputation or additional normalization is assumed here. Detection
-filtering does not replace below-threshold reported abundances with
-missing values. ## Explore and compare samples</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">before_imputation</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## before  after </span></span>
+<span><span class="co">##      0      0</span></span></code></pre>
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="768">
+Mean imputation is optional for genuine missing values only.
+Complete-case selection may introduce bias. Below-reference reported
+values are not imputed. See the <a href="missing-value-imputation.html">imputation tutorial</a> for other
+methods. ## Batch diagnostics and correction</p>
+<p>The following batch labels are synthetic, alternating within each
+group. They demonstrate the API only; no real batch effect is inferred
+or removed in the main analysis.</p>
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="st">"Condition"</span></span>
+<span><span class="va">batch_demo</span> <span class="op">&lt;-</span> <span class="va">processed</span></span>
+<span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">batch_demo</span><span class="op">)</span><span class="op">[[</span><span class="va">condition</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">batch_demo</span><span class="op">)</span><span class="op">$</span><span class="va">DemoBatch</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span>, <span class="va">groups</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">diagnostic</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/diagnose_batch.html">diagnose_batch</a></span><span class="op">(</span><span class="va">batch_demo</span>, <span class="st">"DemoBatch"</span>, <span class="va">condition</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">association_table</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">design_diagnostics</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">heatmap</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">p</span> <span class="kw">in</span> <span class="va">diagnostic</span><span class="op">$</span><span class="va">composition_plots</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">design_diagnostics</span><span class="op">$</span><span class="va">full_rank</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">diagnostic</span><span class="op">$</span><span class="va">design_diagnostics</span><span class="op">$</span><span class="va">residual_df</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">corrected_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/batch_correct.html">batch_correct</a></span><span class="op">(</span><span class="va">batch_demo</span>, <span class="st">"DemoBatch"</span>, bio_variables <span class="op">=</span> <span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/compare_batch_pca.html">compare_batch_pca</a></span><span class="op">(</span><span class="va">batch_demo</span>, <span class="va">corrected_demo</span>, <span class="st">"DemoBatch"</span>, <span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">before</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">after</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<pre><code><span><span class="co">##       batch covariate     method association   n n_missing label</span></span>
+<span><span class="co">## 1 DemoBatch Condition Cramer's V  0.01041243 155         0  0.01</span></span>
+<span><span class="co">## $design_matrix</span></span>
+<span><span class="co">##                     (Intercept) DemoBatch2 ConditionTreatmentA</span></span>
+<span><span class="co">## A1                            1          0                   1</span></span>
+<span><span class="co">## A10                           1          1                   1</span></span>
+<span><span class="co">## A11                           1          0                   1</span></span>
+<span><span class="co">## A12                           1          0                   0</span></span>
+<span><span class="co">## A13                           1          1                   0</span></span>
+<span><span class="co">## A14                           1          1                   1</span></span>
+<span><span class="co">## A16                           1          0                   1</span></span>
+<span><span class="co">## A18                           1          0                   0</span></span>
+<span><span class="co">## A19                           1          1                   1</span></span>
+<span><span class="co">## A2                            1          0                   1</span></span>
+<span><span class="co">## A20                           1          1                   0</span></span>
+<span><span class="co">## A21                           1          0                   0</span></span>
+<span><span class="co">## A22                           1          1                   1</span></span>
+<span><span class="co">## A23                           1          0                   0</span></span>
+<span><span class="co">## A24                           1          0                   1</span></span>
+<span><span class="co">## A25                           1          1                   1</span></span>
+<span><span class="co">## A26                           1          1                   0</span></span>
+<span><span class="co">## A27                           1          1                   0</span></span>
+<span><span class="co">## A28                           1          0                   1</span></span>
+<span><span class="co">## A29                           1          0                   0</span></span>
+<span><span class="co">## A3                            1          1                   1</span></span>
+<span><span class="co">## A30                           1          0                   1</span></span>
+<span><span class="co">## A31                           1          0                   0</span></span>
+<span><span class="co">## A32                           1          1                   1</span></span>
+<span><span class="co">## A33                           1          0                   1</span></span>
+<span><span class="co">## A35                           1          1                   0</span></span>
+<span><span class="co">## A36                           1          1                   1</span></span>
+<span><span class="co">## A37                           1          1                   0</span></span>
+<span><span class="co">## A38                           1          0                   0</span></span>
+<span><span class="co">## A39                           1          0                   1</span></span>
+<span><span class="co">## A4                            1          1                   1</span></span>
+<span><span class="co">## A40                           1          0                   1</span></span>
+<span><span class="co">## A41                           1          1                   1</span></span>
+<span><span class="co">## A42                           1          0                   0</span></span>
+<span><span class="co">## A43                           1          0                   1</span></span>
+<span><span class="co">## A44                           1          1                   0</span></span>
+<span><span class="co">## A45                           1          1                   0</span></span>
+<span><span class="co">## A46                           1          0                   0</span></span>
+<span><span class="co">## A47                           1          1                   1</span></span>
+<span><span class="co">## A48                           1          0                   1</span></span>
+<span><span class="co">## A49                           1          0                   0</span></span>
+<span><span class="co">## A5                            1          1                   0</span></span>
+<span><span class="co">## A50                           1          0                   0</span></span>
+<span><span class="co">## A51                           1          1                   1</span></span>
+<span><span class="co">## A52                           1          1                   0</span></span>
+<span><span class="co">## A53                           1          0                   1</span></span>
+<span><span class="co">## A54                           1          1                   1</span></span>
+<span><span class="co">## A55                           1          1                   0</span></span>
+<span><span class="co">## A56                           1          0                   0</span></span>
+<span><span class="co">## A57                           1          0                   0</span></span>
+<span><span class="co">## A58                           1          0                   1</span></span>
+<span><span class="co">## A59                           1          1                   1</span></span>
+<span><span class="co">## A6                            1          1                   0</span></span>
+<span><span class="co">## A60                           1          0                   0</span></span>
+<span><span class="co">## A61                           1          1                   0</span></span>
+<span><span class="co">## A62                           1          0                   1</span></span>
+<span><span class="co">## A63                           1          0                   0</span></span>
+<span><span class="co">## A64                           1          1                   0</span></span>
+<span><span class="co">## A65                           1          1                   1</span></span>
+<span><span class="co">## A66                           1          0                   1</span></span>
+<span><span class="co">## A67                           1          1                   0</span></span>
+<span><span class="co">## A68                           1          0                   0</span></span>
+<span><span class="co">## A69                           1          1                   0</span></span>
+<span><span class="co">## A7                            1          0                   0</span></span>
+<span><span class="co">## A70                           1          1                   1</span></span>
+<span><span class="co">## A71                           1          0                   0</span></span>
+<span><span class="co">## A72                           1          0                   1</span></span>
+<span><span class="co">## A73                           1          1                   0</span></span>
+<span><span class="co">## A74                           1          1                   0</span></span>
+<span><span class="co">## A75                           1          0                   0</span></span>
+<span><span class="co">## A76                           1          0                   0</span></span>
+<span><span class="co">## A77                           1          1                   0</span></span>
+<span><span class="co">## A8                            1          1                   0</span></span>
+<span><span class="co">## A9                            1          0                   0</span></span>
+<span><span class="co">## B1                            1          1                   0</span></span>
+<span><span class="co">## B10                           1          0                   0</span></span>
+<span><span class="co">## B11                           1          1                   0</span></span>
+<span><span class="co">## B12                           1          0                   0</span></span>
+<span><span class="co">## B13                           1          0                   0</span></span>
+<span><span class="co">## B14                           1          1                   1</span></span>
+<span><span class="co">## B15                           1          0                   1</span></span>
+<span><span class="co">## B16                           1          1                   0</span></span>
+<span><span class="co">## B17                           1          0                   0</span></span>
+<span><span class="co">## B18                           1          1                   0</span></span>
+<span><span class="co">## B19                           1          1                   1</span></span>
+<span><span class="co">## B2                            1          0                   1</span></span>
+<span><span class="co">## B20                           1          1                   1</span></span>
+<span><span class="co">## B21                           1          1                   0</span></span>
+<span><span class="co">## B22                           1          0                   0</span></span>
+<span><span class="co">## B23                           1          0                   0</span></span>
+<span><span class="co">## B24                           1          1                   0</span></span>
+<span><span class="co">## B25                           1          0                   1</span></span>
+<span><span class="co">## B26                           1          0                   0</span></span>
+<span><span class="co">## B27                           1          1                   1</span></span>
+<span><span class="co">## B28                           1          1                   0</span></span>
+<span><span class="co">## B29                           1          1                   0</span></span>
+<span><span class="co">## B3                            1          0                   0</span></span>
+<span><span class="co">## B30                           1          0                   0</span></span>
+<span><span class="co">## B31                           1          0                   1</span></span>
+<span><span class="co">## B32                           1          1                   1</span></span>
+<span><span class="co">## B33                           1          0                   1</span></span>
+<span><span class="co">## B34                           1          1                   0</span></span>
+<span><span class="co">## B35                           1          0                   0</span></span>
+<span><span class="co">## B36                           1          1                   0</span></span>
+<span><span class="co">## B37                           1          1                   1</span></span>
+<span><span class="co">## B38                           1          1                   0</span></span>
+<span><span class="co">## B39                           1          0                   0</span></span>
+<span><span class="co">## B4                            1          1                   0</span></span>
+<span><span class="co">## B40                           1          0                   1</span></span>
+<span><span class="co">## B41                           1          1                   1</span></span>
+<span><span class="co">## B42                           1          0                   0</span></span>
+<span><span class="co">## B43                           1          0                   0</span></span>
+<span><span class="co">## B44                           1          1                   0</span></span>
+<span><span class="co">## B45                           1          0                   1</span></span>
+<span><span class="co">## B46                           1          1                   0</span></span>
+<span><span class="co">## B47                           1          0                   0</span></span>
+<span><span class="co">## B48                           1          0                   0</span></span>
+<span><span class="co">## B49                           1          1                   1</span></span>
+<span><span class="co">## B5                            1          1                   0</span></span>
+<span><span class="co">## B50                           1          0                   0</span></span>
+<span><span class="co">## B51                           1          0                   1</span></span>
+<span><span class="co">## B52                           1          1                   1</span></span>
+<span><span class="co">## B53                           1          1                   0</span></span>
+<span><span class="co">## B54                           1          1                   0</span></span>
+<span><span class="co">## B55                           1          0                   0</span></span>
+<span><span class="co">## B56                           1          0                   1</span></span>
+<span><span class="co">## B57                           1          1                   1</span></span>
+<span><span class="co">## B58                           1          0                   1</span></span>
+<span><span class="co">## B59                           1          0                   0</span></span>
+<span><span class="co">## B6                            1          1                   1</span></span>
+<span><span class="co">## B60                           1          1                   0</span></span>
+<span><span class="co">## B61                           1          1                   0</span></span>
+<span><span class="co">## B62                           1          0                   0</span></span>
+<span><span class="co">## B63                           1          0                   0</span></span>
+<span><span class="co">## B64                           1          0                   1</span></span>
+<span><span class="co">## B65                           1          1                   1</span></span>
+<span><span class="co">## B66                           1          1                   0</span></span>
+<span><span class="co">## B67                           1          1                   0</span></span>
+<span><span class="co">## B68                           1          0                   0</span></span>
+<span><span class="co">## B69                           1          1                   0</span></span>
+<span><span class="co">## B7                            1          0                   1</span></span>
+<span><span class="co">## B70                           1          0                   0</span></span>
+<span><span class="co">## B71                           1          0                   0</span></span>
+<span><span class="co">## B72                           1          1                   0</span></span>
+<span><span class="co">## B73                           1          0                   0</span></span>
+<span><span class="co">## B74                           1          1                   1</span></span>
+<span><span class="co">## B75                           1          1                   0</span></span>
+<span><span class="co">## B76                           1          0                   1</span></span>
+<span><span class="co">## B77                           1          1                   0</span></span>
+<span><span class="co">## B78                           1          0                   0</span></span>
+<span><span class="co">## B79                           1          0                   0</span></span>
+<span><span class="co">## B8                            1          1                   1</span></span>
+<span><span class="co">## B9                            1          1                   0</span></span>
+<span><span class="co">## CONTROL_SAMPLE_AS.1           1          0                   0</span></span>
+<span><span class="co">## CONTROL_SAMPLE_AS.2           1          1                   0</span></span>
+<span><span class="co">##                     ConditionTreatmentB</span></span>
+<span><span class="co">## A1                                    0</span></span>
+<span><span class="co">## A10                                   0</span></span>
+<span><span class="co">## A11                                   0</span></span>
+<span><span class="co">## A12                                   1</span></span>
+<span><span class="co">## A13                                   1</span></span>
+<span><span class="co">## A14                                   0</span></span>
+<span><span class="co">## A16                                   0</span></span>
+<span><span class="co">## A18                                   1</span></span>
+<span><span class="co">## A19                                   0</span></span>
+<span><span class="co">## A2                                    0</span></span>
+<span><span class="co">## A20                                   1</span></span>
+<span><span class="co">## A21                                   1</span></span>
+<span><span class="co">## A22                                   0</span></span>
+<span><span class="co">## A23                                   0</span></span>
+<span><span class="co">## A24                                   0</span></span>
+<span><span class="co">## A25                                   0</span></span>
+<span><span class="co">## A26                                   1</span></span>
+<span><span class="co">## A27                                   0</span></span>
+<span><span class="co">## A28                                   0</span></span>
+<span><span class="co">## A29                                   1</span></span>
+<span><span class="co">## A3                                    0</span></span>
+<span><span class="co">## A30                                   0</span></span>
+<span><span class="co">## A31                                   0</span></span>
+<span><span class="co">## A32                                   0</span></span>
+<span><span class="co">## A33                                   0</span></span>
+<span><span class="co">## A35                                   0</span></span>
+<span><span class="co">## A36                                   0</span></span>
+<span><span class="co">## A37                                   1</span></span>
+<span><span class="co">## A38                                   1</span></span>
+<span><span class="co">## A39                                   0</span></span>
+<span><span class="co">## A4                                    0</span></span>
+<span><span class="co">## A40                                   0</span></span>
+<span><span class="co">## A41                                   0</span></span>
+<span><span class="co">## A42                                   0</span></span>
+<span><span class="co">## A43                                   0</span></span>
+<span><span class="co">## A44                                   0</span></span>
+<span><span class="co">## A45                                   1</span></span>
+<span><span class="co">## A46                                   0</span></span>
+<span><span class="co">## A47                                   0</span></span>
+<span><span class="co">## A48                                   0</span></span>
+<span><span class="co">## A49                                   1</span></span>
+<span><span class="co">## A5                                    1</span></span>
+<span><span class="co">## A50                                   1</span></span>
+<span><span class="co">## A51                                   0</span></span>
+<span><span class="co">## A52                                   0</span></span>
+<span><span class="co">## A53                                   0</span></span>
+<span><span class="co">## A54                                   0</span></span>
+<span><span class="co">## A55                                   1</span></span>
+<span><span class="co">## A56                                   1</span></span>
+<span><span class="co">## A57                                   0</span></span>
+<span><span class="co">## A58                                   0</span></span>
+<span><span class="co">## A59                                   0</span></span>
+<span><span class="co">## A6                                    0</span></span>
+<span><span class="co">## A60                                   0</span></span>
+<span><span class="co">## A61                                   1</span></span>
+<span><span class="co">## A62                                   0</span></span>
+<span><span class="co">## A63                                   1</span></span>
+<span><span class="co">## A64                                   0</span></span>
+<span><span class="co">## A65                                   0</span></span>
+<span><span class="co">## A66                                   0</span></span>
+<span><span class="co">## A67                                   1</span></span>
+<span><span class="co">## A68                                   0</span></span>
+<span><span class="co">## A69                                   0</span></span>
+<span><span class="co">## A7                                    1</span></span>
+<span><span class="co">## A70                                   0</span></span>
+<span><span class="co">## A71                                   0</span></span>
+<span><span class="co">## A72                                   0</span></span>
+<span><span class="co">## A73                                   0</span></span>
+<span><span class="co">## A74                                   1</span></span>
+<span><span class="co">## A75                                   0</span></span>
+<span><span class="co">## A76                                   1</span></span>
+<span><span class="co">## A77                                   1</span></span>
+<span><span class="co">## A8                                    0</span></span>
+<span><span class="co">## A9                                    0</span></span>
+<span><span class="co">## B1                                    0</span></span>
+<span><span class="co">## B10                                   0</span></span>
+<span><span class="co">## B11                                   0</span></span>
+<span><span class="co">## B12                                   0</span></span>
+<span><span class="co">## B13                                   1</span></span>
+<span><span class="co">## B14                                   0</span></span>
+<span><span class="co">## B15                                   0</span></span>
+<span><span class="co">## B16                                   1</span></span>
+<span><span class="co">## B17                                   1</span></span>
+<span><span class="co">## B18                                   1</span></span>
+<span><span class="co">## B19                                   0</span></span>
+<span><span class="co">## B2                                    0</span></span>
+<span><span class="co">## B20                                   0</span></span>
+<span><span class="co">## B21                                   0</span></span>
+<span><span class="co">## B22                                   1</span></span>
+<span><span class="co">## B23                                   0</span></span>
+<span><span class="co">## B24                                   0</span></span>
+<span><span class="co">## B25                                   0</span></span>
+<span><span class="co">## B26                                   0</span></span>
+<span><span class="co">## B27                                   0</span></span>
+<span><span class="co">## B28                                   1</span></span>
+<span><span class="co">## B29                                   0</span></span>
+<span><span class="co">## B3                                    0</span></span>
+<span><span class="co">## B30                                   1</span></span>
+<span><span class="co">## B31                                   0</span></span>
+<span><span class="co">## B32                                   0</span></span>
+<span><span class="co">## B33                                   0</span></span>
+<span><span class="co">## B34                                   1</span></span>
+<span><span class="co">## B35                                   1</span></span>
+<span><span class="co">## B36                                   1</span></span>
+<span><span class="co">## B37                                   0</span></span>
+<span><span class="co">## B38                                   0</span></span>
+<span><span class="co">## B39                                   1</span></span>
+<span><span class="co">## B4                                    1</span></span>
+<span><span class="co">## B40                                   0</span></span>
+<span><span class="co">## B41                                   0</span></span>
+<span><span class="co">## B42                                   0</span></span>
+<span><span class="co">## B43                                   1</span></span>
+<span><span class="co">## B44                                   0</span></span>
+<span><span class="co">## B45                                   0</span></span>
+<span><span class="co">## B46                                   1</span></span>
+<span><span class="co">## B47                                   0</span></span>
+<span><span class="co">## B48                                   1</span></span>
+<span><span class="co">## B49                                   0</span></span>
+<span><span class="co">## B5                                    0</span></span>
+<span><span class="co">## B50                                   0</span></span>
+<span><span class="co">## B51                                   0</span></span>
+<span><span class="co">## B52                                   0</span></span>
+<span><span class="co">## B53                                   0</span></span>
+<span><span class="co">## B54                                   1</span></span>
+<span><span class="co">## B55                                   0</span></span>
+<span><span class="co">## B56                                   0</span></span>
+<span><span class="co">## B57                                   0</span></span>
+<span><span class="co">## B58                                   0</span></span>
+<span><span class="co">## B59                                   1</span></span>
+<span><span class="co">## B6                                    0</span></span>
+<span><span class="co">## B60                                   0</span></span>
+<span><span class="co">## B61                                   1</span></span>
+<span><span class="co">## B62                                   0</span></span>
+<span><span class="co">## B63                                   1</span></span>
+<span><span class="co">## B64                                   0</span></span>
+<span><span class="co">## B65                                   0</span></span>
+<span><span class="co">## B66                                   1</span></span>
+<span><span class="co">## B67                                   0</span></span>
+<span><span class="co">## B68                                   1</span></span>
+<span><span class="co">## B69                                   1</span></span>
+<span><span class="co">## B7                                    0</span></span>
+<span><span class="co">## B70                                   1</span></span>
+<span><span class="co">## B71                                   0</span></span>
+<span><span class="co">## B72                                   1</span></span>
+<span><span class="co">## B73                                   1</span></span>
+<span><span class="co">## B74                                   0</span></span>
+<span><span class="co">## B75                                   0</span></span>
+<span><span class="co">## B76                                   0</span></span>
+<span><span class="co">## B77                                   1</span></span>
+<span><span class="co">## B78                                   1</span></span>
+<span><span class="co">## B79                                   0</span></span>
+<span><span class="co">## B8                                    0</span></span>
+<span><span class="co">## B9                                    1</span></span>
+<span><span class="co">## CONTROL_SAMPLE_AS.1                   1</span></span>
+<span><span class="co">## CONTROL_SAMPLE_AS.2                   1</span></span>
+<span><span class="co">## attr(,"assign")</span></span>
+<span><span class="co">## [1] 0 1 2 2</span></span>
+<span><span class="co">## attr(,"contrasts")</span></span>
+<span><span class="co">## attr(,"contrasts")$DemoBatch</span></span>
+<span><span class="co">## [1] "contr.treatment"</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## attr(,"contrasts")$Condition</span></span>
+<span><span class="co">## [1] "contr.treatment"</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $rank</span></span>
+<span><span class="co">## [1] 4</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $full_rank</span></span>
+<span><span class="co">## [1] TRUE</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $condition_number</span></span>
+<span><span class="co">## [1] 1.896032</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $n_complete</span></span>
+<span><span class="co">## [1] 155</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $n_excluded</span></span>
+<span><span class="co">## [1] 0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $residual_df</span></span>
+<span><span class="co">## [1] 151</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $recommendation</span></span>
+<span><span class="co">## [1] "Design is full rank; assess imbalance and precision before correction"</span></span></code></pre>
+<p><img src="olink_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="768"><img src="olink_files/figure-html/unnamed-chunk-10-2.png" class="r-plt" alt="" width="768"></p>
+<pre><code><span><span class="co">## Starting batch correction...</span></span></code></pre>
+<pre><code><span><span class="co">##   - Preserving biological variables: Condition</span></span></code></pre>
+<p><img src="olink_files/figure-html/unnamed-chunk-10-3.png" class="r-plt" alt="" width="768"><img src="olink_files/figure-html/unnamed-chunk-10-4.png" class="r-plt" alt="" width="768">
+A full-rank design is necessary but does not establish absence of
+confounding. For inference, consider including real batch covariates in
+the statistical model.</p>
+</div>
+<div class="section level2">
+<h2 id="explore-and-compare-samples">Explore and compare samples<a class="anchor" aria-label="anchor" href="#explore-and-compare-samples"></a>
+</h2>
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_PCs.html">plot_PCs</a></span><span class="op">(</span><span class="va">processed</span>, condition <span class="op">=</span> <span class="st">"Condition"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="olink_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<p><img src="olink_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_umap.html">plot_umap</a></span><span class="op">(</span><span class="va">processed</span>, condition <span class="op">=</span> <span class="st">"Condition"</span>, seed <span class="op">=</span> <span class="fl">666</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-11-2.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_hierarchical_cluster.html">plot_hierarchical_cluster</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-11-3.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"Condition"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">##    Control TreatmentA TreatmentB </span></span>
 <span><span class="co">##         43         60         52</span></span></code></pre>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">de</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/do_limma_binary.html">do_limma_binary</a></span><span class="op">(</span><span class="va">processed</span>,</span>
 <span>  condition <span class="op">=</span> <span class="st">"Condition"</span>, control_group <span class="op">=</span> <span class="st">"Control"</span>,</span>
 <span>  treatment_group <span class="op">=</span> <span class="st">"TreatmentA"</span><span class="op">)</span></span>
@@ -253,30 +737,55 @@ missing values. ## Explore and compare samples</p>
 <span><span class="co">## 5   TRANCE -1.0899623 0.01063323 0.7412691</span></span>
 <span><span class="co">## 61    CDH1 -0.8379449 0.03461862 0.7412691</span></span>
 <span><span class="co">## 144  LTBP2  0.7410346 0.01806596 0.7412691</span></span></code></pre>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">de</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0</span></span></code></pre>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_volcano.html">plot_volcano</a></span><span class="op">(</span><span class="va">de</span>, label_col <span class="op">=</span> <span class="st">"Genes"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="olink_files/figure-html/unnamed-chunk-5-2.png" class="r-plt" alt="" width="768"></p>
+<p><img src="olink_files/figure-html/unnamed-chunk-11-4.png" class="r-plt" alt="" width="768"></p>
 <p>Positive logFC indicates higher abundance in TreatmentA relative to
 Control. Use BH-adjusted P-values for inference; these example
 comparisons demonstrate the software, not validated biological
 discoveries.</p>
 </div>
 <div class="section level2">
+<h2 id="protein-abundance-visualization">Protein abundance visualization<a class="anchor" aria-label="anchor" href="#protein-abundance-visualization"></a>
+</h2>
+<p>Use unique feature labels to avoid selecting an ambiguous gene label.
+The following plots use a small set of observed features, not a
+validated biomarker panel.</p>
+<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"Genes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">valid</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span>, fromLast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">labels</span><span class="op">[</span><span class="va">valid</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">selected</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/compare_protein.html">compare_protein</a></span><span class="op">(</span><span class="va">processed</span>, <span class="va">selected</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, prot_meta_col <span class="op">=</span> <span class="st">"Genes"</span>, condition <span class="op">=</span> <span class="st">"Condition"</span>, selected_groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Control"</span>, <span class="st">"TreatmentA"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_proteomics_heatmap.html">plot_proteomics_heatmap</a></span><span class="op">(</span><span class="va">processed</span>, protmeta_col <span class="op">=</span> <span class="st">"Genes"</span>, genes <span class="op">=</span> <span class="va">selected</span>, condition <span class="op">=</span> <span class="st">"Condition"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: Computation failed in `stat_summary()`.</span></span>
+<span><span class="co">## Caused by error in `fun.data()`:</span></span>
+<span><span class="co">## <span style="color: #BBBB00;">!</span> The package "Hmisc" is required.</span></span></code></pre>
+<p><img src="olink_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="768"></p>
+<pre><code><span><span class="co">## Condition provided. Summarizing replicates into means...</span></span></code></pre>
+<p><img src="olink_files/figure-html/unnamed-chunk-12-2.png" class="r-plt" alt="" width="768">
+The abundance plot uses processed values; the heatmap displays relative
+standardized patterns. Plot-level comparisons are not substitutes for
+the primary moderated model.</p>
+</div>
+<div class="section level2">
 <h2 id="pathway-interpretation">Pathway interpretation<a class="anchor" aria-label="anchor" href="#pathway-interpretation"></a>
 </h2>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pathways</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/enrich_pathways.html">enrich_pathways</a></span><span class="op">(</span><span class="va">de</span>,</span>
 <span>  gene_col <span class="op">=</span> <span class="st">"Genes"</span>, uniprot_col <span class="op">=</span> <span class="st">"Protein_Group"</span>,</span>
 <span>  lfc_threshold <span class="op">=</span> <span class="fl">0.5</span>, fdr_threshold <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  source <span class="op">=</span> <span class="st">"go"</span>, run_gsea <span class="op">=</span> <span class="cn">FALSE</span>, run_kegg <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span>  source <span class="op">=</span> <span class="st">"go"</span>, run_gsea <span class="op">=</span> <span class="cn">TRUE</span>, run_kegg <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span></code></pre>
 <pre><code><span><span class="co">## </span></span></code></pre>
 <pre><code><span><span class="co">## 'select()' returned 1:many mapping between keys and columns</span></span></code></pre>
 <pre><code><span><span class="co">## 'select()' returned 1:1 mapping between keys and columns</span></span></code></pre>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<pre><code><span><span class="co">## Processing GSEA GO</span></span></code></pre>
+<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">ora_gene_input</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   ENTREZID  direction</span></span>
 <span><span class="co">## 1     6948 background</span></span>
@@ -285,8 +794,24 @@ discoveries.</p>
 <span><span class="co">## 4     8600 background</span></span>
 <span><span class="co">## 5      999 background</span></span>
 <span><span class="co">## 6     4053 background</span></span></code></pre>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ora_up"</span>, <span class="st">"ora_down"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">mapping_summary</span></span></code></pre></div>
+<pre><code><span><span class="co">##            status Freq</span></span>
+<span><span class="co">## 1 symbol_fallback    1</span></span>
+<span><span class="co">## 2 symbol_resolved    1</span></span>
+<span><span class="co">## 3         uniprot  182</span></span></code></pre>
+<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">gsea_gene_input</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   ENTREZID    score</span></span>
+<span><span class="co">## 1    22933 1.664903</span></span>
+<span><span class="co">## 2     6504 1.565365</span></span>
+<span><span class="co">## 3    80781 1.356329</span></span>
+<span><span class="co">## 4    55118 1.227534</span></span>
+<span><span class="co">## 5     4803 1.206045</span></span>
+<span><span class="co">## 6     5967 1.150788</span></span></code></pre>
+<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">gsea_dotplot</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">gsea_dotplot</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ora_up"</span>, <span class="st">"ora_down"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">nm</span>, <span class="st">"_dotplot"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">nm</span>, <span class="st">"_dotplot"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -298,9 +823,87 @@ statistics. Empty enrichment results are valid and should not be
 interpreted as evidence of no biological effect.</p>
 </div>
 <div class="section level2">
-<h2 id="export-the-processed-object">Export the processed object<a class="anchor" aria-label="anchor" href="#export-the-processed-object"></a>
+<h2 id="processing-history-and-export">Processing history and export<a class="anchor" aria-label="anchor" href="#processing-history-and-export"></a>
 </h2>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".md"</span><span class="op">)</span></span>
+<span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/generate_preprocessing_report.html">generate_preprocessing_report</a></span><span class="op">(</span><span class="va">processed</span>, output_file <span class="op">=</span> <span class="va">report</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Preprocessing report written to: /tmp/RtmpP7BLPk/file2a4b183c0df9.md</span></span></code></pre>
+<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning in readLines(report): incomplete final line found on</span></span>
+<span><span class="co">## '/tmp/RtmpP7BLPk/file2a4b183c0df9.md'</span></span></code></pre>
+<pre><code><span><span class="co">## # Preprocessing Report</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## _Generated on 2026-12-15_</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 1: log2_transform</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - Olink intensities are already on the log2 scale; no transform applied.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 2: filter_by_detection_rate</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Parameters:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - feature_percent :  10</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - sample_percent :  0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - detection_assay :  detected</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - order :  features_then_samples</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 features removed; 184 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 samples removed; 155 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - Measured abundance values were preserved; no below-reference values were replaced or imputed.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 3: filter_by_detection_rate</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Parameters:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - feature_percent :  0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - sample_percent :  10</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - detection_assay :  detected</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - order :  features_then_samples</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 features removed; 184 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 samples removed; 155 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - Measured abundance values were preserved; no below-reference values were replaced or imputed.</span></span></code></pre>
+<div class="sourceCode" id="cb103"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/export_protpipe_results.html">export_protpipe_results</a></span><span class="op">(</span><span class="va">processed</span>, output_dir <span class="op">=</span> <span class="st">"protpipe-results"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.table</a></span><span class="op">(</span><span class="va">de</span>, <span class="st">"differential-results.tsv"</span>, sep <span class="op">=</span> <span class="st">"\t"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">pathways</span>, <span class="st">"pathways.rds"</span><span class="op">)</span></span></code></pre></div>
@@ -308,7 +911,7 @@ interpreted as evidence of no biological effect.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb104"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -336,50 +939,55 @@ interpreted as evidence of no biological effect.</p>
 <span><span class="co">##  [3] GenomicRanges_1.64.0        Seqinfo_1.2.0              </span></span>
 <span><span class="co">##  [5] IRanges_2.46.0              S4Vectors_0.50.3           </span></span>
 <span><span class="co">##  [7] BiocGenerics_0.58.1         generics_0.1.4             </span></span>
-<span><span class="co">##  [9] MatrixGenerics_1.24.0       matrixStats_1.5.0          </span></span>
+<span><span class="co">##  [9] MatrixGenerics_1.24.0       matrixStats_1.6.0          </span></span>
 <span><span class="co">## [11] ProtPipe2_0.99.0           </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##   [1] RColorBrewer_1.1-3      jsonlite_2.0.0          tidydr_0.0.7           </span></span>
-<span><span class="co">##   [4] magrittr_2.0.5          ggtangle_0.1.6          farver_2.1.2           </span></span>
-<span><span class="co">##   [7] rmarkdown_2.32          fs_2.1.0                ragg_1.6.0             </span></span>
-<span><span class="co">##  [10] vctrs_0.7.4             memoise_2.0.1           ggtree_4.2.1           </span></span>
-<span><span class="co">##  [13] htmltools_0.5.9         S4Arrays_1.12.1         SparseArray_1.12.3     </span></span>
-<span><span class="co">##  [16] gridGraphics_0.5-1      sass_0.5.0              bslib_0.12.0           </span></span>
-<span><span class="co">##  [19] htmlwidgets_1.6.4       desc_1.4.3              plyr_1.8.9             </span></span>
-<span><span class="co">##  [22] httr2_1.3.0             cachem_1.1.0            igraph_2.3.4           </span></span>
-<span><span class="co">##  [25] lifecycle_1.0.5         pkgconfig_2.0.3         Matrix_1.7-6           </span></span>
-<span><span class="co">##  [28] R6_2.6.1                fastmap_1.2.0           gson_0.2.2             </span></span>
-<span><span class="co">##  [31] digest_0.6.39           aplot_0.3.2             enrichplot_1.32.1      </span></span>
-<span><span class="co">##  [34] ggnewscale_0.5.2        patchwork_1.3.2         AnnotationDbi_1.74.0   </span></span>
-<span><span class="co">##  [37] aisdk_1.4.12            ps_1.9.3                textshaping_1.1.0      </span></span>
-<span><span class="co">##  [40] RSQLite_3.54.1          org.Hs.eg.db_3.23.1     labeling_0.4.3         </span></span>
-<span><span class="co">##  [43] httr_1.4.9              polyclip_1.10-7         abind_1.4-8            </span></span>
-<span><span class="co">##  [46] compiler_4.6.2          bit64_4.8.6             fontquiver_0.2.1       </span></span>
-<span><span class="co">##  [49] withr_3.0.3             S7_1.0.1                DBI_1.4.0              </span></span>
-<span><span class="co">##  [52] ggforce_0.6.0           duckdb_2.0.1            MASS_7.3-66            </span></span>
-<span><span class="co">##  [55] DelayedArray_0.38.2     tools_4.6.2             otel_0.3.0             </span></span>
-<span><span class="co">##  [58] ape_5.8-1               scatterpie_0.2.6        glue_1.8.1             </span></span>
-<span><span class="co">##  [61] callr_3.8.0             nlme_3.1-171            GOSemSim_2.38.3        </span></span>
-<span><span class="co">##  [64] grid_4.6.2              cluster_2.1.8.3         reshape2_1.4.5         </span></span>
-<span><span class="co">##  [67] gtable_0.3.6            tidyr_1.3.2             data.table_1.18.6.1    </span></span>
-<span><span class="co">##  [70] XVector_0.52.0          ggrepel_0.9.8           pillar_1.11.1          </span></span>
-<span><span class="co">##  [73] stringr_1.6.0           yulab.utils_0.2.7       limma_3.68.5           </span></span>
-<span><span class="co">##  [76] splines_4.6.2           dplyr_1.2.1             tweenr_2.0.3           </span></span>
-<span><span class="co">##  [79] treeio_1.36.1           lattice_0.23-1          bit_4.6.0              </span></span>
-<span><span class="co">##  [82] tidyselect_1.2.1        fontLiberation_0.1.0    GO.db_3.23.1           </span></span>
-<span><span class="co">##  [85] Biostrings_2.80.2       knitr_1.52              fontBitstreamVera_0.1.1</span></span>
-<span><span class="co">##  [88] xfun_0.63               OlinkAnalyze_5.1.0      statmod_1.5.2          </span></span>
-<span><span class="co">##  [91] stringi_1.8.9           lazyeval_0.2.3          ggfun_0.2.3            </span></span>
-<span><span class="co">##  [94] yaml_2.3.12             evaluate_1.0.5          gdtools_0.6.0          </span></span>
-<span><span class="co">##  [97] tibble_3.3.1            qvalue_2.44.0           ggplotify_0.1.4        </span></span>
-<span><span class="co">## [100] cli_3.6.6               systemfonts_1.3.6       processx_3.10.0        </span></span>
-<span><span class="co">## [103] jquerylib_0.1.4         Rcpp_1.1.2              dbplyr_2.6.0           </span></span>
-<span><span class="co">## [106] png_0.1-9               parallel_4.6.2          pkgdown_2.2.1          </span></span>
-<span><span class="co">## [109] ggplot2_4.0.5           blob_1.3.0              clusterProfiler_4.20.3 </span></span>
-<span><span class="co">## [112] DOSE_4.6.0              tidytree_0.5.0          ggiraph_0.9.9          </span></span>
-<span><span class="co">## [115] enrichit_0.2.8          scales_1.4.0            purrr_1.2.2            </span></span>
-<span><span class="co">## [118] crayon_1.5.3            rlang_1.3.0             KEGGREST_1.52.2</span></span></code></pre>
+<span><span class="co">##   [1] RColorBrewer_1.1-3      ggdendro_0.2.0          jsonlite_2.0.0         </span></span>
+<span><span class="co">##   [4] tidydr_0.0.7            umap_0.2.10.0           magrittr_2.0.5         </span></span>
+<span><span class="co">##   [7] ggtangle_0.1.6          farver_2.1.2            rmarkdown_2.32         </span></span>
+<span><span class="co">##  [10] fs_2.1.0                ragg_1.6.0              vctrs_0.7.4            </span></span>
+<span><span class="co">##  [13] memoise_2.0.1           ggtree_4.2.1            askpass_1.2.1          </span></span>
+<span><span class="co">##  [16] rstatix_1.1.0           htmltools_0.5.9         S4Arrays_1.12.1        </span></span>
+<span><span class="co">##  [19] broom_1.0.13            SparseArray_1.12.3      Formula_1.2-6          </span></span>
+<span><span class="co">##  [22] gridGraphics_0.5-1      sass_0.5.0              bslib_0.12.0           </span></span>
+<span><span class="co">##  [25] htmlwidgets_1.6.4       desc_1.4.3              plyr_1.8.9             </span></span>
+<span><span class="co">##  [28] httr2_1.3.0             cachem_1.1.0            igraph_2.3.4           </span></span>
+<span><span class="co">##  [31] lifecycle_1.0.5         pkgconfig_2.0.3         gson_0.2.2             </span></span>
+<span><span class="co">##  [34] Matrix_1.7-6            R6_2.6.1                fastmap_1.2.0          </span></span>
+<span><span class="co">##  [37] digest_0.6.39           aplot_0.3.2             enrichplot_1.32.1      </span></span>
+<span><span class="co">##  [40] ggnewscale_0.5.2        patchwork_1.3.2         AnnotationDbi_1.74.0   </span></span>
+<span><span class="co">##  [43] aisdk_1.4.12            ps_1.9.3                RSpectra_0.16-2        </span></span>
+<span><span class="co">##  [46] textshaping_1.1.0       RSQLite_3.54.1          org.Hs.eg.db_3.23.1    </span></span>
+<span><span class="co">##  [49] ggpubr_1.0.0            labeling_0.4.3          polyclip_1.10-7        </span></span>
+<span><span class="co">##  [52] httr_1.4.9              abind_1.4-8             compiler_4.6.2         </span></span>
+<span><span class="co">##  [55] fontquiver_0.2.1        bit64_4.8.6             withr_3.0.3            </span></span>
+<span><span class="co">##  [58] S7_1.0.1                backports_1.5.1         carData_3.0-6          </span></span>
+<span><span class="co">##  [61] DBI_1.4.0               ggforce_0.6.0           duckdb_2.0.1           </span></span>
+<span><span class="co">##  [64] ggsignif_0.6.4          MASS_7.3-66             openssl_3.0.0          </span></span>
+<span><span class="co">##  [67] DelayedArray_0.38.2     tools_4.6.2             otel_0.3.0             </span></span>
+<span><span class="co">##  [70] scatterpie_0.2.6        ape_5.8-1               glue_1.8.1             </span></span>
+<span><span class="co">##  [73] callr_3.8.0             nlme_3.1-171            GOSemSim_2.38.3        </span></span>
+<span><span class="co">##  [76] grid_4.6.2              cluster_2.1.8.3         reshape2_1.4.5         </span></span>
+<span><span class="co">##  [79] gtable_0.3.6            tidyr_1.3.2             data.table_1.18.6.1    </span></span>
+<span><span class="co">##  [82] car_3.1-5               XVector_0.52.0          ggrepel_0.9.8          </span></span>
+<span><span class="co">##  [85] pillar_1.11.1           stringr_1.6.0           yulab.utils_0.2.7      </span></span>
+<span><span class="co">##  [88] limma_3.68.5            splines_4.6.2           tweenr_2.0.3           </span></span>
+<span><span class="co">##  [91] dplyr_1.2.1             treeio_1.36.1           lattice_0.23-1         </span></span>
+<span><span class="co">##  [94] bit_4.6.0               tidyselect_1.2.1        fontLiberation_0.1.0   </span></span>
+<span><span class="co">##  [97] GO.db_3.23.1            Biostrings_2.80.2       knitr_1.52             </span></span>
+<span><span class="co">## [100] fontBitstreamVera_0.1.1 xfun_0.63               OlinkAnalyze_5.1.0     </span></span>
+<span><span class="co">## [103] statmod_1.5.2           stringi_1.8.9           lazyeval_0.2.3         </span></span>
+<span><span class="co">## [106] ggfun_0.2.3             yaml_2.3.12             evaluate_1.0.5         </span></span>
+<span><span class="co">## [109] qvalue_2.44.0           gdtools_0.6.0           tibble_3.3.1           </span></span>
+<span><span class="co">## [112] ggplotify_0.1.4         cli_3.6.6               reticulate_1.48.0      </span></span>
+<span><span class="co">## [115] systemfonts_1.3.6       processx_3.10.0         jquerylib_0.1.4        </span></span>
+<span><span class="co">## [118] Rcpp_1.1.2              dbplyr_2.6.0            png_0.1-9              </span></span>
+<span><span class="co">## [121] parallel_4.6.2          pkgdown_2.2.1           ggplot2_4.0.5          </span></span>
+<span><span class="co">## [124] blob_1.3.0              clusterProfiler_4.20.3  DOSE_4.6.0             </span></span>
+<span><span class="co">## [127] tidytree_0.5.0          ggiraph_0.9.9           enrichit_0.2.8         </span></span>
+<span><span class="co">## [130] scales_1.4.0            purrr_1.2.2             crayon_1.5.3           </span></span>
+<span><span class="co">## [133] rlang_1.3.0             cowplot_1.2.0           KEGGREST_1.52.2</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

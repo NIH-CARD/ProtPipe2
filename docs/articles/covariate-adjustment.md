@@ -319,7 +319,7 @@ sessionInfo()
     ##  [3] GenomicRanges_1.64.0        Seqinfo_1.2.0              
     ##  [5] IRanges_2.46.0              S4Vectors_0.50.3           
     ##  [7] BiocGenerics_0.58.1         generics_0.1.4             
-    ##  [9] MatrixGenerics_1.24.0       matrixStats_1.5.0          
+    ##  [9] MatrixGenerics_1.24.0       matrixStats_1.6.0          
     ## [11] ProtPipe2_0.99.0           
     ## 
     ## loaded via a namespace (and not attached):

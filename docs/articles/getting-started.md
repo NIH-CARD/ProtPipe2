@@ -403,7 +403,7 @@ sessionInfo()
 #>  [5] Seqinfo_1.2.0               IRanges_2.46.0             
 #>  [7] S4Vectors_0.50.3            BiocGenerics_0.58.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.24.0      
-#> [11] matrixStats_1.5.0           ProtPipe2_0.99.0           
+#> [11] matrixStats_1.6.0           ProtPipe2_0.99.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>   [1] RColorBrewer_1.1-3      jsonlite_2.0.0          tidydr_0.0.7           
@@ -440,7 +440,7 @@ sessionInfo()
 #>  [94] lazyeval_0.2.3          ggfun_0.2.3             yaml_2.3.12            
 #>  [97] evaluate_1.0.5          qvalue_2.44.0           gdtools_0.6.0          
 #> [100] tibble_3.3.1            ggplotify_0.1.4         cli_3.6.6              
-#> [103] reticulate_1.47.0       systemfonts_1.3.6       processx_3.10.0        
+#> [103] reticulate_1.48.0       systemfonts_1.3.6       processx_3.10.0        
 #> [106] jquerylib_0.1.4         Rcpp_1.1.2              png_0.1-9              
 #> [109] parallel_4.6.2          pkgdown_2.2.1           blob_1.3.0             
 #> [112] clusterProfiler_4.20.3  DOSE_4.6.0              tidytree_0.5.0         

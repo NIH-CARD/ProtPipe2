@@ -1,5 +1,9 @@
 # Mass spectrometry: neuronal differentiation
 
+[Launch Shiny App](https://niacard.shinyapps.io/ProtPipe_shiny/) \|
+[GitHub repository](https://github.com/NIH-CARD/ProtPipe2) \| [Project
+home](https://nih-card.github.io/ProtPipe2/)
+
 ## Scientific question
 
 How does protein abundance change between the initial and final time
@@ -204,12 +208,11 @@ ProtPipe2::plot_correlation_heatmap(se)
 ![](mass-spectrometry_files/figure-html/unnamed-chunk-2-3.png)
 
 Inspect sample counts and distributions before selecting exclusions.
-Correlation alone does not establish sample quality. \## Preprocess
+Correlation alone does not establish sample quality. \## Detection rate
+and intensity thresholds
 
-CV is evaluated on observed linear intensities. Here we retain features
-detected in at least half the samples globally, transform once, median
-normalize, and use sample-wise left-shift imputation as an illustrative
-low-abundance missingness assumption.
+MS detection means finite observed abundance. The zero threshold below
+is an illustrative minimum, not an instrument LOD.
 
 ``` r
 
@@ -230,26 +233,379 @@ ProtPipe2::plot_CVs(se, condition = "differentiation_day")
 
     ## Insufficient observations in group day_21: 1022 protein(s); CV set to NA.
 
-![](mass-spectrometry_files/figure-html/unnamed-chunk-3-1.png)
+![](mass-spectrometry_files/figure-html/unnamed-chunk-3-1.png) CV uses
+observed linear abundance, not log2 values.
 
 ``` r
 
-filtered <- ProtPipe2::filter_proteins_by_percent(se, 50)
+head(ProtPipe2::get_detection_rates(se))
 ```
 
-    ## Filtering proteins: global mode, 50% threshold.
-
-    ## 1063 out of 9119 proteins were removed.
+    ##     level id detection_rate
+    ## 1 Feature  1       61.90476
+    ## 2 Feature  2      100.00000
+    ## 3 Feature  3       88.09524
+    ## 4 Feature  4       14.28571
+    ## 5 Feature  5      100.00000
+    ## 6 Feature  6      100.00000
 
 ``` r
 
-processed <- ProtPipe2::log2_transform(filtered)
-processed <- ProtPipe2::median_normalize(processed)
+ProtPipe2::plot_detection_rates(se, feature_percent = 50, sample_percent = 50)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-4-1.png)
+
+``` r
+
+thresholded <- ProtPipe2::apply_min_intensity(se, lod = 0)
+c(before = sum(is.na(assay(se))), after = sum(is.na(assay(thresholded))))
+```
+
+    ## before  after 
+    ##  50601  50601
+
+## Protein filtering and sample filtering
+
+These permissive thresholds illustrate the workflow, not universal
+recommendations. Sample detection is recalculated after feature
+filtering.
+
+``` r
+
+features <- ProtPipe2::filter_by_detection_rate(thresholded, feature_percent = 50, sample_percent = 0)
+ProtPipe2::plot_detection_rates(features, feature_percent = 0, sample_percent = 50)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-6-1.png)
+
+``` r
+
+filtered <- ProtPipe2::filter_by_detection_rate(features, feature_percent = 0, sample_percent = 50)
+rbind(imported = dim(se), feature_filtered = dim(features), sample_filtered = dim(filtered))
+```
+
+    ##                  [,1] [,2]
+    ## imported         9119   42
+    ## feature_filtered 8056   42
+    ## sample_filtered  8056   42
+
+``` r
+
+setdiff(colnames(features), colnames(filtered))
+```
+
+    ## character(0)
+
+## Transformation and normalization
+
+Transform linear abundance once using the package log2 transformation.
+
+``` r
+
+transformed <- ProtPipe2::log2_transform(filtered)
+```
+
+``` r
+
+ProtPipe2::plot_pg_intensities(transformed)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-8-1.png)
+
+``` r
+
+mean_demo <- ProtPipe2::mean_normalize(transformed)
+median_demo <- ProtPipe2::median_normalize(transformed)
+ProtPipe2::plot_pg_intensities(mean_demo)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-8-2.png)
+
+``` r
+
+ProtPipe2::plot_pg_intensities(median_demo)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-8-3.png)
+
+``` r
+
+processed <- median_demo
+```
+
+Median normalization is used in this MS example. \## Missing-value
+imputation
+
+``` r
+
+sum(!is.finite(assay(processed)))
+```
+
+    ## [1] 18602
+
+``` r
+
+before_imputation <- processed
 processed <- ProtPipe2::impute_left_dist(processed, method = "sample", seed = 666)
-dim(processed)
+c(before = sum(is.na(assay(before_imputation))), after = sum(is.na(assay(processed))))
 ```
 
-    ## [1] 8056   42
+    ## before  after 
+    ##  18602      0
+
+``` r
+
+ProtPipe2::plot_pg_intensities(processed)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-9-1.png)
+Sample-wise left shift illustrates a low-abundance missingness
+assumption; it is not proof of that mechanism. See the [imputation
+tutorial](https://nih-card.github.io/ProtPipe2/docs/articles/missing-value-imputation.md)
+for other methods. \## Batch diagnostics and correction
+
+The following batch labels are synthetic, alternating within each group.
+They demonstrate the API only; no real batch effect is inferred or
+removed in the main analysis.
+
+``` r
+
+condition <- "differentiation_day"
+batch_demo <- processed
+groups <- as.character(colData(batch_demo)[[condition]])
+colData(batch_demo)$DemoBatch <- factor(ave(seq_along(groups), groups, FUN = function(i) rep(1:2, length.out = length(i))))
+if (!anyNA(groups)) {
+  diagnostic <- ProtPipe2::diagnose_batch(batch_demo, "DemoBatch", condition)
+  print(diagnostic$association_table)
+  print(diagnostic$design_diagnostics)
+  print(diagnostic$heatmap)
+  for (p in diagnostic$composition_plots) print(p)
+  if (isTRUE(diagnostic$design_diagnostics$full_rank) && diagnostic$design_diagnostics$residual_df > 0) {
+    corrected_demo <- ProtPipe2::batch_correct(batch_demo, "DemoBatch", bio_variables = condition)
+    comparison <- ProtPipe2::compare_batch_pca(batch_demo, corrected_demo, "DemoBatch", condition)
+    print(comparison$before)
+    print(comparison$after)
+  }
+}
+```
+
+    ##       batch           covariate     method association  n n_missing label
+    ## 1 DemoBatch differentiation_day Cramer's V           0 42         0  0.00
+    ## $design_matrix
+    ##         (Intercept) DemoBatch2 differentiation_dayday_10
+    ## Day0_1            1          0                         0
+    ## Day0_2            1          1                         0
+    ## Day0_3            1          0                         0
+    ## Day0_4            1          1                         0
+    ## Day0_5            1          0                         0
+    ## Day0_6            1          1                         0
+    ## Day28_1           1          0                         0
+    ## Day28_2           1          1                         0
+    ## Day28_3           1          0                         0
+    ## Day28_4           1          1                         0
+    ## Day28_5           1          0                         0
+    ## Day28_6           1          1                         0
+    ## Day03_1           1          0                         0
+    ## Day03_2           1          1                         0
+    ## Day03_3           1          0                         0
+    ## Day03_4           1          1                         0
+    ## Day03_5           1          0                         0
+    ## Day03_6           1          1                         0
+    ## Day07_1           1          0                         0
+    ## Day07_2           1          1                         0
+    ## Day07_3           1          0                         0
+    ## Day07_4           1          1                         0
+    ## Day07_5           1          0                         0
+    ## Day07_6           1          1                         0
+    ## Day10_1           1          0                         1
+    ## Day10_2           1          1                         1
+    ## Day10_3           1          0                         1
+    ## Day10_4           1          1                         1
+    ## Day10_5           1          0                         1
+    ## Day10_6           1          1                         1
+    ## Day14_1           1          0                         0
+    ## Day14_2           1          1                         0
+    ## Day14_3           1          0                         0
+    ## Day14_4           1          1                         0
+    ## Day14_5           1          0                         0
+    ## Day14_6           1          1                         0
+    ## Day21_1           1          0                         0
+    ## Day21_2           1          1                         0
+    ## Day21_3           1          0                         0
+    ## Day21_4           1          1                         0
+    ## Day21_5           1          0                         0
+    ## Day21_6           1          1                         0
+    ##         differentiation_dayday_14 differentiation_dayday_21
+    ## Day0_1                          0                         0
+    ## Day0_2                          0                         0
+    ## Day0_3                          0                         0
+    ## Day0_4                          0                         0
+    ## Day0_5                          0                         0
+    ## Day0_6                          0                         0
+    ## Day28_1                         0                         0
+    ## Day28_2                         0                         0
+    ## Day28_3                         0                         0
+    ## Day28_4                         0                         0
+    ## Day28_5                         0                         0
+    ## Day28_6                         0                         0
+    ## Day03_1                         0                         0
+    ## Day03_2                         0                         0
+    ## Day03_3                         0                         0
+    ## Day03_4                         0                         0
+    ## Day03_5                         0                         0
+    ## Day03_6                         0                         0
+    ## Day07_1                         0                         0
+    ## Day07_2                         0                         0
+    ## Day07_3                         0                         0
+    ## Day07_4                         0                         0
+    ## Day07_5                         0                         0
+    ## Day07_6                         0                         0
+    ## Day10_1                         0                         0
+    ## Day10_2                         0                         0
+    ## Day10_3                         0                         0
+    ## Day10_4                         0                         0
+    ## Day10_5                         0                         0
+    ## Day10_6                         0                         0
+    ## Day14_1                         1                         0
+    ## Day14_2                         1                         0
+    ## Day14_3                         1                         0
+    ## Day14_4                         1                         0
+    ## Day14_5                         1                         0
+    ## Day14_6                         1                         0
+    ## Day21_1                         0                         1
+    ## Day21_2                         0                         1
+    ## Day21_3                         0                         1
+    ## Day21_4                         0                         1
+    ## Day21_5                         0                         1
+    ## Day21_6                         0                         1
+    ##         differentiation_dayday_28 differentiation_dayday_3
+    ## Day0_1                          0                        0
+    ## Day0_2                          0                        0
+    ## Day0_3                          0                        0
+    ## Day0_4                          0                        0
+    ## Day0_5                          0                        0
+    ## Day0_6                          0                        0
+    ## Day28_1                         1                        0
+    ## Day28_2                         1                        0
+    ## Day28_3                         1                        0
+    ## Day28_4                         1                        0
+    ## Day28_5                         1                        0
+    ## Day28_6                         1                        0
+    ## Day03_1                         0                        1
+    ## Day03_2                         0                        1
+    ## Day03_3                         0                        1
+    ## Day03_4                         0                        1
+    ## Day03_5                         0                        1
+    ## Day03_6                         0                        1
+    ## Day07_1                         0                        0
+    ## Day07_2                         0                        0
+    ## Day07_3                         0                        0
+    ## Day07_4                         0                        0
+    ## Day07_5                         0                        0
+    ## Day07_6                         0                        0
+    ## Day10_1                         0                        0
+    ## Day10_2                         0                        0
+    ## Day10_3                         0                        0
+    ## Day10_4                         0                        0
+    ## Day10_5                         0                        0
+    ## Day10_6                         0                        0
+    ## Day14_1                         0                        0
+    ## Day14_2                         0                        0
+    ## Day14_3                         0                        0
+    ## Day14_4                         0                        0
+    ## Day14_5                         0                        0
+    ## Day14_6                         0                        0
+    ## Day21_1                         0                        0
+    ## Day21_2                         0                        0
+    ## Day21_3                         0                        0
+    ## Day21_4                         0                        0
+    ## Day21_5                         0                        0
+    ## Day21_6                         0                        0
+    ##         differentiation_dayday_7
+    ## Day0_1                         0
+    ## Day0_2                         0
+    ## Day0_3                         0
+    ## Day0_4                         0
+    ## Day0_5                         0
+    ## Day0_6                         0
+    ## Day28_1                        0
+    ## Day28_2                        0
+    ## Day28_3                        0
+    ## Day28_4                        0
+    ## Day28_5                        0
+    ## Day28_6                        0
+    ## Day03_1                        0
+    ## Day03_2                        0
+    ## Day03_3                        0
+    ## Day03_4                        0
+    ## Day03_5                        0
+    ## Day03_6                        0
+    ## Day07_1                        1
+    ## Day07_2                        1
+    ## Day07_3                        1
+    ## Day07_4                        1
+    ## Day07_5                        1
+    ## Day07_6                        1
+    ## Day10_1                        0
+    ## Day10_2                        0
+    ## Day10_3                        0
+    ## Day10_4                        0
+    ## Day10_5                        0
+    ## Day10_6                        0
+    ## Day14_1                        0
+    ## Day14_2                        0
+    ## Day14_3                        0
+    ## Day14_4                        0
+    ## Day14_5                        0
+    ## Day14_6                        0
+    ## Day21_1                        0
+    ## Day21_2                        0
+    ## Day21_3                        0
+    ## Day21_4                        0
+    ## Day21_5                        0
+    ## Day21_6                        0
+    ## attr(,"assign")
+    ## [1] 0 1 2 2 2 2 2 2
+    ## attr(,"contrasts")
+    ## attr(,"contrasts")$DemoBatch
+    ## [1] "contr.treatment"
+    ## 
+    ## attr(,"contrasts")$differentiation_day
+    ## [1] "contr.treatment"
+    ## 
+    ## 
+    ## $rank
+    ## [1] 8
+    ## 
+    ## $full_rank
+    ## [1] TRUE
+    ## 
+    ## $condition_number
+    ## [1] 2.645751
+    ## 
+    ## $n_complete
+    ## [1] 42
+    ## 
+    ## $n_excluded
+    ## [1] 0
+    ## 
+    ## $residual_df
+    ## [1] 34
+    ## 
+    ## $recommendation
+    ## [1] "Design is full rank; assess imbalance and precision before correction"
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-10-1.png)![](mass-spectrometry_files/figure-html/unnamed-chunk-10-2.png)
+
+    ## Starting batch correction...
+
+    ##   - Preserving biological variables: differentiation_day
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-10-3.png)![](mass-spectrometry_files/figure-html/unnamed-chunk-10-4.png)
+A full-rank design is necessary but does not establish absence of
+confounding. For inference, consider including real batch covariates in
+the statistical model.
 
 ## Explore and compare samples
 
@@ -259,7 +615,21 @@ stopifnot(all(is.finite(assay(processed))))
 ProtPipe2::plot_PCs(processed, condition = "differentiation_day")
 ```
 
-![](mass-spectrometry_files/figure-html/unnamed-chunk-4-1.png)
+![](mass-spectrometry_files/figure-html/unnamed-chunk-11-1.png)
+
+``` r
+
+ProtPipe2::plot_umap(processed, condition = "differentiation_day", seed = 666)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-11-2.png)
+
+``` r
+
+ProtPipe2::plot_hierarchical_cluster(processed)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-11-3.png)
 
 ``` r
 
@@ -300,12 +670,42 @@ sum(de$adj.P.Val <= 0.05, na.rm = TRUE)
 ProtPipe2::plot_volcano(de, label_col = "PG.Genes")
 ```
 
-![](mass-spectrometry_files/figure-html/unnamed-chunk-4-2.png)
+![](mass-spectrometry_files/figure-html/unnamed-chunk-11-4.png)
 
 Positive logFC indicates higher abundance at day 28 (`day_28`) relative
 to day 0 (`day_0`). Use BH-adjusted P-values for inference; these
 example comparisons demonstrate the software, not validated biological
 discoveries.
+
+## Protein abundance visualization
+
+Use unique feature labels to avoid selecting an ambiguous gene label.
+The following plots use a small set of observed features, not a
+validated biomarker panel.
+
+``` r
+
+labels <- as.character(rowData(processed)[["PG.Genes"]])
+valid <- !is.na(labels) & nzchar(labels) & !duplicated(tolower(labels)) & !duplicated(tolower(labels), fromLast = TRUE)
+selected <- head(labels[valid], 10)
+if (length(selected)) {
+  print(ProtPipe2::compare_protein(processed, selected[1], prot_meta_col = "PG.Genes", condition = "differentiation_day", selected_groups = c("day_0", "day_28")))
+  print(ProtPipe2::plot_proteomics_heatmap(processed, protmeta_col = "PG.Genes", genes = selected, condition = "differentiation_day"))
+}
+```
+
+    ## Warning: Computation failed in `stat_summary()`.
+    ## Caused by error in `fun.data()`:
+    ## ! The package "Hmisc" is required.
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-12-1.png)
+
+    ## Condition provided. Summarizing replicates into means...
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-12-2.png) The
+abundance plot uses processed values; the heatmap displays relative
+standardized patterns. Plot-level comparisons are not substitutes for
+the primary moderated model.
 
 ## Pathway interpretation
 
@@ -314,7 +714,7 @@ discoveries.
 pathways <- ProtPipe2::enrich_pathways(de,
   gene_col = "PG.Genes", uniprot_col = "PG.ProteinGroups",
   lfc_threshold = 0.5, fdr_threshold = 0.05,
-  source = "go", run_gsea = FALSE, run_kegg = FALSE)
+  source = "go", run_gsea = TRUE, run_kegg = FALSE)
 ```
 
     ## 
@@ -326,6 +726,11 @@ pathways <- ProtPipe2::enrich_pathways(de,
 
     ## Processing GO
     ## Processing GO
+    ## Processing GSEA GO
+
+    ## Warning in gsea(geneList = geneList, gene_sets = geneSets, weight = weight, :
+    ## For some pathways, in reality P-values are less than 1e-10. You can set the eps
+    ## argument to zero for better estimation.
 
 ``` r
 
@@ -339,6 +744,38 @@ head(pathways$results$ora_gene_input)
     ## 4     2026        up
     ## 5     3800        up
     ## 6    10085        up
+
+``` r
+
+pathways$results$mapping_summary
+```
+
+    ##                     status Freq
+    ## 1 ambiguous_or_conflicting   96
+    ## 2          symbol_fallback  159
+    ## 3          symbol_resolved   19
+    ## 4                  uniprot 7764
+    ## 5                 unmapped   18
+
+``` r
+
+head(pathways$results$gsea_gene_input)
+```
+
+    ##   ENTREZID     score
+    ## 1     2869 11.284195
+    ## 2     4137 10.803122
+    ## 3     6623  9.288632
+    ## 4     1995  9.205165
+    ## 5     9118  8.913098
+    ## 6     4684  8.752578
+
+``` r
+
+if (!is.null(pathways$plots$gsea_dotplot)) print(pathways$plots$gsea_dotplot)
+```
+
+![](mass-spectrometry_files/figure-html/unnamed-chunk-13-1.png)
 
 ``` r
 
@@ -385,7 +822,7 @@ for (nm in c("ora_up", "ora_down")) {
     ## GO:0007267   285     462   2224         7363
     ## GO:0050804   173     240   2224         7363
 
-![](mass-spectrometry_files/figure-html/unnamed-chunk-5-1.png)
+![](mass-spectrometry_files/figure-html/unnamed-chunk-13-2.png)
 
     ##                    ID                          Description GeneRatio  BgRatio
     ## GO:0022613 GO:0022613 ribonucleoprotein complex biogenesis  354/3187 423/7363
@@ -423,13 +860,146 @@ for (nm in c("ora_up", "ora_down")) {
     ## GO:0006397   303     400   3187         7363
     ## GO:0008380   268     370   3187         7363
 
-![](mass-spectrometry_files/figure-html/unnamed-chunk-5-2.png)
+![](mass-spectrometry_files/figure-html/unnamed-chunk-13-3.png)
 
 The background consists of unique mapped genes with valid comparison
 statistics. Empty enrichment results are valid and should not be
 interpreted as evidence of no biological effect.
 
-## Export the processed object
+## Processing history and export
+
+``` r
+
+report <- tempfile(fileext = ".md")
+ProtPipe2::generate_preprocessing_report(processed, output_file = report)
+```
+
+    ## Preprocessing report written to: /tmp/RtmpbvZdgr/file23d47ca5c906.md
+
+``` r
+
+cat(readLines(report), sep = "\n")
+```
+
+    ## Warning in readLines(report): incomplete final line found on
+    ## '/tmp/RtmpbvZdgr/file23d47ca5c906.md'
+
+    ## # Preprocessing Report
+    ## 
+    ## 
+    ## _Generated on 2026-12-15_
+    ## 
+    ## 
+    ## 
+    ## ### Step 1: apply_min_intensity
+    ## 
+    ## 
+    ## 
+    ## **Parameters:
+    ## 
+    ## 
+    ## 
+    ## - LOD :  0
+    ## 
+    ## **Details:
+    ## 
+    ## 
+    ## 
+    ## - 0 proteins removed.
+    ## 
+    ## ### Step 2: filter_by_detection_rate
+    ## 
+    ## 
+    ## 
+    ## **Parameters:
+    ## 
+    ## 
+    ## 
+    ## - feature_percent :  50
+    ## 
+    ## - sample_percent :  0
+    ## 
+    ## - detection_assay :  detected
+    ## 
+    ## - order :  features_then_samples
+    ## 
+    ## **Details:
+    ## 
+    ## 
+    ## 
+    ## - 1063 features removed; 8056 retained.
+    ## 
+    ## - 0 samples removed; 42 retained.
+    ## 
+    ## - Measured abundance values were preserved; no below-reference values were replaced or imputed.
+    ## 
+    ## ### Step 3: filter_by_detection_rate
+    ## 
+    ## 
+    ## 
+    ## **Parameters:
+    ## 
+    ## 
+    ## 
+    ## - feature_percent :  0
+    ## 
+    ## - sample_percent :  50
+    ## 
+    ## - detection_assay :  detected
+    ## 
+    ## - order :  features_then_samples
+    ## 
+    ## **Details:
+    ## 
+    ## 
+    ## 
+    ## - 0 features removed; 8056 retained.
+    ## 
+    ## - 0 samples removed; 42 retained.
+    ## 
+    ## - Measured abundance values were preserved; no below-reference values were replaced or imputed.
+    ## 
+    ## ### Step 4: log2_transform
+    ## 
+    ## 
+    ## 
+    ## 
+    ## 
+    ## 
+    ## 
+    ## ### Step 5: median_normalize
+    ## 
+    ## 
+    ## 
+    ## 
+    ## 
+    ## **Details:
+    ## 
+    ## 
+    ## 
+    ## - global median: 13.8489923958831 - additive centering on log2 scale
+    ## 
+    ## ### Step 6: impute_left_dist
+    ## 
+    ## 
+    ## 
+    ## **Parameters:
+    ## 
+    ## 
+    ## 
+    ## - shift :  1.8
+    ## 
+    ## - scale :  0.3
+    ## 
+    ## - seed :  666
+    ## 
+    ## - method :  sample
+    ## 
+    ## **Details:
+    ## 
+    ## 
+    ## 
+    ## - 18602 values imputed; 0 remain missing.
 
 ``` r
 
@@ -471,47 +1041,52 @@ sessionInfo()
     ##  [3] GenomicRanges_1.64.0        Seqinfo_1.2.0              
     ##  [5] IRanges_2.46.0              S4Vectors_0.50.3           
     ##  [7] BiocGenerics_0.58.1         generics_0.1.4             
-    ##  [9] MatrixGenerics_1.24.0       matrixStats_1.5.0          
+    ##  [9] MatrixGenerics_1.24.0       matrixStats_1.6.0          
     ## [11] ProtPipe2_0.99.0           
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] RColorBrewer_1.1-3      jsonlite_2.0.0          tidydr_0.0.7           
-    ##   [4] magrittr_2.0.5          ggtangle_0.1.6          farver_2.1.2           
-    ##   [7] rmarkdown_2.32          fs_2.1.0                ragg_1.6.0             
-    ##  [10] vctrs_0.7.4             memoise_2.0.1           ggtree_4.2.1           
-    ##  [13] htmltools_0.5.9         S4Arrays_1.12.1         SparseArray_1.12.3     
-    ##  [16] gridGraphics_0.5-1      sass_0.5.0              bslib_0.12.0           
-    ##  [19] htmlwidgets_1.6.4       desc_1.4.3              plyr_1.8.9             
-    ##  [22] httr2_1.3.0             cachem_1.1.0            igraph_2.3.4           
-    ##  [25] lifecycle_1.0.5         pkgconfig_2.0.3         Matrix_1.7-6           
-    ##  [28] R6_2.6.1                fastmap_1.2.0           gson_0.2.2             
-    ##  [31] digest_0.6.39           aplot_0.3.2             enrichplot_1.32.1      
-    ##  [34] ggnewscale_0.5.2        patchwork_1.3.2         AnnotationDbi_1.74.0   
-    ##  [37] aisdk_1.4.12            ps_1.9.3                textshaping_1.1.0      
-    ##  [40] RSQLite_3.54.1          org.Hs.eg.db_3.23.1     labeling_0.4.3         
-    ##  [43] httr_1.4.9              polyclip_1.10-7         abind_1.4-8            
-    ##  [46] compiler_4.6.2          bit64_4.8.6             fontquiver_0.2.1       
-    ##  [49] withr_3.0.3             S7_1.0.1                DBI_1.4.0              
-    ##  [52] ggforce_0.6.0           MASS_7.3-66             DelayedArray_0.38.2    
-    ##  [55] tools_4.6.2             otel_0.3.0              ape_5.8-1              
-    ##  [58] scatterpie_0.2.6        glue_1.8.1              callr_3.8.0            
-    ##  [61] nlme_3.1-171            GOSemSim_2.38.3         grid_4.6.2             
-    ##  [64] cluster_2.1.8.3         reshape2_1.4.5          gtable_0.3.6           
-    ##  [67] tidyr_1.3.2             data.table_1.18.6.1     XVector_0.52.0         
-    ##  [70] ggrepel_0.9.8           pillar_1.11.1           stringr_1.6.0          
-    ##  [73] yulab.utils_0.2.7       limma_3.68.5            splines_4.6.2          
-    ##  [76] dplyr_1.2.1             tweenr_2.0.3            treeio_1.36.1          
-    ##  [79] lattice_0.23-1          bit_4.6.0               tidyselect_1.2.1       
-    ##  [82] fontLiberation_0.1.0    GO.db_3.23.1            Biostrings_2.80.2      
-    ##  [85] knitr_1.52              fontBitstreamVera_0.1.1 xfun_0.63              
-    ##  [88] statmod_1.5.2           stringi_1.8.9           lazyeval_0.2.3         
-    ##  [91] ggfun_0.2.3             yaml_2.3.12             evaluate_1.0.5         
-    ##  [94] gdtools_0.6.0           tibble_3.3.1            qvalue_2.44.0          
-    ##  [97] ggplotify_0.1.4         cli_3.6.6               systemfonts_1.3.6      
-    ## [100] processx_3.10.0         jquerylib_0.1.4         Rcpp_1.1.2             
-    ## [103] png_0.1-9               parallel_4.6.2          pkgdown_2.2.1          
-    ## [106] ggplot2_4.0.5           blob_1.3.0              clusterProfiler_4.20.3 
-    ## [109] DOSE_4.6.0              viridisLite_0.4.3       tidytree_0.5.0         
-    ## [112] ggiraph_0.9.9           enrichit_0.2.8          scales_1.4.0           
-    ## [115] purrr_1.2.2             crayon_1.5.3            rlang_1.3.0            
-    ## [118] KEGGREST_1.52.2
+    ##   [1] RColorBrewer_1.1-3      ggdendro_0.2.0          jsonlite_2.0.0         
+    ##   [4] tidydr_0.0.7            umap_0.2.10.0           magrittr_2.0.5         
+    ##   [7] ggtangle_0.1.6          farver_2.1.2            rmarkdown_2.32         
+    ##  [10] fs_2.1.0                ragg_1.6.0              vctrs_0.7.4            
+    ##  [13] memoise_2.0.1           ggtree_4.2.1            askpass_1.2.1          
+    ##  [16] rstatix_1.1.0           htmltools_0.5.9         S4Arrays_1.12.1        
+    ##  [19] broom_1.0.13            SparseArray_1.12.3      Formula_1.2-6          
+    ##  [22] gridGraphics_0.5-1      sass_0.5.0              bslib_0.12.0           
+    ##  [25] htmlwidgets_1.6.4       desc_1.4.3              plyr_1.8.9             
+    ##  [28] httr2_1.3.0             cachem_1.1.0            igraph_2.3.4           
+    ##  [31] lifecycle_1.0.5         pkgconfig_2.0.3         gson_0.2.2             
+    ##  [34] Matrix_1.7-6            R6_2.6.1                fastmap_1.2.0          
+    ##  [37] digest_0.6.39           aplot_0.3.2             enrichplot_1.32.1      
+    ##  [40] ggnewscale_0.5.2        patchwork_1.3.2         AnnotationDbi_1.74.0   
+    ##  [43] aisdk_1.4.12            ps_1.9.3                RSpectra_0.16-2        
+    ##  [46] textshaping_1.1.0       RSQLite_3.54.1          org.Hs.eg.db_3.23.1    
+    ##  [49] ggpubr_1.0.0            labeling_0.4.3          polyclip_1.10-7        
+    ##  [52] httr_1.4.9              abind_1.4-8             compiler_4.6.2         
+    ##  [55] fontquiver_0.2.1        bit64_4.8.6             withr_3.0.3            
+    ##  [58] S7_1.0.1                backports_1.5.1         carData_3.0-6          
+    ##  [61] DBI_1.4.0               ggforce_0.6.0           ggsignif_0.6.4         
+    ##  [64] MASS_7.3-66             openssl_3.0.0           DelayedArray_0.38.2    
+    ##  [67] tools_4.6.2             otel_0.3.0              scatterpie_0.2.6       
+    ##  [70] ape_5.8-1               glue_1.8.1              callr_3.8.0            
+    ##  [73] nlme_3.1-171            GOSemSim_2.38.3         grid_4.6.2             
+    ##  [76] cluster_2.1.8.3         reshape2_1.4.5          gtable_0.3.6           
+    ##  [79] tidyr_1.3.2             data.table_1.18.6.1     car_3.1-5              
+    ##  [82] XVector_0.52.0          ggrepel_0.9.8           pillar_1.11.1          
+    ##  [85] stringr_1.6.0           yulab.utils_0.2.7       limma_3.68.5           
+    ##  [88] splines_4.6.2           tweenr_2.0.3            dplyr_1.2.1            
+    ##  [91] treeio_1.36.1           lattice_0.23-1          bit_4.6.0              
+    ##  [94] tidyselect_1.2.1        fontLiberation_0.1.0    GO.db_3.23.1           
+    ##  [97] Biostrings_2.80.2       knitr_1.52              fontBitstreamVera_0.1.1
+    ## [100] xfun_0.63               statmod_1.5.2           stringi_1.8.9          
+    ## [103] lazyeval_0.2.3          ggfun_0.2.3             yaml_2.3.12            
+    ## [106] evaluate_1.0.5          qvalue_2.44.0           gdtools_0.6.0          
+    ## [109] tibble_3.3.1            ggplotify_0.1.4         cli_3.6.6              
+    ## [112] reticulate_1.48.0       systemfonts_1.3.6       processx_3.10.0        
+    ## [115] jquerylib_0.1.4         Rcpp_1.1.2              png_0.1-9              
+    ## [118] parallel_4.6.2          pkgdown_2.2.1           ggplot2_4.0.5          
+    ## [121] blob_1.3.0              clusterProfiler_4.20.3  DOSE_4.6.0             
+    ## [124] viridisLite_0.4.3       tidytree_0.5.0          ggiraph_0.9.9          
+    ## [127] enrichit_0.2.8          scales_1.4.0            purrr_1.2.2            
+    ## [130] crayon_1.5.3            rlang_1.3.0             cowplot_1.2.0          
+    ## [133] KEGGREST_1.52.2

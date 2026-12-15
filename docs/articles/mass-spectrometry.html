@@ -32,6 +32,16 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/analysis-overview.html">Analysis overview</a></li>
+    <li><a class="dropdown-item" href="../articles/quality-control.html">Quality control</a></li>
+    <li><a class="dropdown-item" href="../articles/data-filtering.html">Data filtering</a></li>
+    <li><a class="dropdown-item" href="../articles/normalization.html">Transformation and normalization</a></li>
+    <li><a class="dropdown-item" href="../articles/missing-value-imputation.html">Missing value imputation</a></li>
+    <li><a class="dropdown-item" href="../articles/batch-effects.html">Batch effects and correction</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering.html">Clustering and dimensionality reduction</a></li>
+    <li><a class="dropdown-item" href="../articles/protein-visualization.html">Protein abundance visualization</a></li>
+    <li><a class="dropdown-item" href="../articles/gene-mapping.html">Gene mapping and feature identity</a></li>
+    <li><a class="dropdown-item" href="../articles/pathway-enrichment.html">Pathway enrichment</a></li>
+    <li><a class="dropdown-item" href="../articles/results-export.html">Results export and reproducibility</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -56,10 +66,12 @@
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
+<li class="nav-item"><a class="external-link nav-link" href="https://niacard.shinyapps.io/ProtPipe_shiny/">Launch Shiny App</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://nih-card.github.io/ProtPipe2/">Project home</a></li>
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/nih-card/ProtPipe2/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/NIH-CARD/ProtPipe2" aria-label="GitHub repository"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -82,6 +94,10 @@
 
     
     
+<p><a href="https://niacard.shinyapps.io/ProtPipe_shiny/" class="external-link">Launch Shiny
+App</a> | <a href="https://github.com/NIH-CARD/ProtPipe2" class="external-link">GitHub
+repository</a> | <a href="https://nih-card.github.io/ProtPipe2/" class="external-link">Project
+home</a></p>
 <div class="section level2">
 <h2 id="scientific-question">Scientific question<a class="anchor" aria-label="anchor" href="#scientific-question"></a>
 </h2>
@@ -221,11 +237,10 @@ protein intensity and sample metadata tables.</p>
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_correlation_heatmap.html">plot_correlation_heatmap</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-2-3.png" class="r-plt" alt="" width="768"></p>
 <p>Inspect sample counts and distributions before selecting exclusions.
-Correlation alone does not establish sample quality. ## Preprocess</p>
-<p>CV is evaluated on observed linear intensities. Here we retain
-features detected in at least half the samples globally, transform once,
-median normalize, and use sample-wise left-shift imputation as an
-illustrative low-abundance missingness assumption.</p>
+Correlation alone does not establish sample quality. ## Detection rate
+and intensity thresholds</p>
+<p>MS detection means finite observed abundance. The zero threshold
+below is an illustrative minimum, not an instrument LOD.</p>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_CVs.html">plot_CVs</a></span><span class="op">(</span><span class="va">se</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Insufficient observations in group day_0: 279 protein(s); CV set to NA.</span></span></code></pre>
@@ -235,31 +250,337 @@ illustrative low-abundance missingness assumption.</p>
 <pre><code><span><span class="co">## Insufficient observations in group day_10: 982 protein(s); CV set to NA.</span></span></code></pre>
 <pre><code><span><span class="co">## Insufficient observations in group day_14: 1013 protein(s); CV set to NA.</span></span></code></pre>
 <pre><code><span><span class="co">## Insufficient observations in group day_21: 1022 protein(s); CV set to NA.</span></span></code></pre>
-<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="768">
+CV uses observed linear abundance, not log2 values.</p>
 <div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">filtered</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_proteins_by_percent.html">filter_proteins_by_percent</a></span><span class="op">(</span><span class="va">se</span>, <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Filtering proteins: global mode, 50% threshold.</span></span></code></pre>
-<pre><code><span><span class="co">## 1063 out of 9119 proteins were removed.</span></span></code></pre>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/get_detection_rates.html">get_detection_rates</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##     level id detection_rate</span></span>
+<span><span class="co">## 1 Feature  1       61.90476</span></span>
+<span><span class="co">## 2 Feature  2      100.00000</span></span>
+<span><span class="co">## 3 Feature  3       88.09524</span></span>
+<span><span class="co">## 4 Feature  4       14.28571</span></span>
+<span><span class="co">## 5 Feature  5      100.00000</span></span>
+<span><span class="co">## 6 Feature  6      100.00000</span></span></code></pre>
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_detection_rates.html">plot_detection_rates</a></span><span class="op">(</span><span class="va">se</span>, feature_percent <span class="op">=</span> <span class="fl">50</span>, sample_percent <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="768"></p>
 <div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/log2_transform.html">log2_transform</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span></span>
-<span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/median_normalize.html">median_normalize</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">thresholded</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/apply_min_intensity.html">apply_min_intensity</a></span><span class="op">(</span><span class="va">se</span>, lod <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">thresholded</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## before  after </span></span>
+<span><span class="co">##  50601  50601</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="protein-filtering-and-sample-filtering">Protein filtering and sample filtering<a class="anchor" aria-label="anchor" href="#protein-filtering-and-sample-filtering"></a>
+</h2>
+<p>These permissive thresholds illustrate the workflow, not universal
+recommendations. Sample detection is recalculated after feature
+filtering.</p>
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">thresholded</span>, feature_percent <span class="op">=</span> <span class="fl">50</span>, sample_percent <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_detection_rates.html">plot_detection_rates</a></span><span class="op">(</span><span class="va">features</span>, feature_percent <span class="op">=</span> <span class="fl">0</span>, sample_percent <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">filtered</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/filter_by_detection_rate.html">filter_by_detection_rate</a></span><span class="op">(</span><span class="va">features</span>, feature_percent <span class="op">=</span> <span class="fl">0</span>, sample_percent <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>imported <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span>, feature_filtered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, sample_filtered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##                  [,1] [,2]</span></span>
+<span><span class="co">## imported         9119   42</span></span>
+<span><span class="co">## feature_filtered 8056   42</span></span>
+<span><span class="co">## sample_filtered  8056   42</span></span></code></pre>
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## character(0)</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="transformation-and-normalization">Transformation and normalization<a class="anchor" aria-label="anchor" href="#transformation-and-normalization"></a>
+</h2>
+<p>Transform linear abundance once using the package log2
+transformation.</p>
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">transformed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/log2_transform.html">log2_transform</a></span><span class="op">(</span><span class="va">filtered</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mean_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/mean_normalize.html">mean_normalize</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span>
+<span><span class="va">median_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/median_normalize.html">median_normalize</a></span><span class="op">(</span><span class="va">transformed</span><span class="op">)</span></span>
+<span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">mean_demo</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-8-2.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">median_demo</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-8-3.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="va">median_demo</span></span></code></pre></div>
+<p>Median normalization is used in this MS example. ## Missing-value
+imputation</p>
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 18602</span></span></code></pre>
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">before_imputation</span> <span class="op">&lt;-</span> <span class="va">processed</span></span>
 <span><span class="va">processed</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/impute_left_dist.html">impute_left_dist</a></span><span class="op">(</span><span class="va">processed</span>, method <span class="op">=</span> <span class="st">"sample"</span>, seed <span class="op">=</span> <span class="fl">666</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 8056   42</span></span></code></pre>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">before_imputation</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## before  after </span></span>
+<span><span class="co">##  18602      0</span></span></code></pre>
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_pg_intensities.html">plot_pg_intensities</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="768">
+Sample-wise left shift illustrates a low-abundance missingness
+assumption; it is not proof of that mechanism. See the <a href="missing-value-imputation.html">imputation tutorial</a> for other
+methods. ## Batch diagnostics and correction</p>
+<p>The following batch labels are synthetic, alternating within each
+group. They demonstrate the API only; no real batch effect is inferred
+or removed in the main analysis.</p>
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="st">"differentiation_day"</span></span>
+<span><span class="va">batch_demo</span> <span class="op">&lt;-</span> <span class="va">processed</span></span>
+<span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">batch_demo</span><span class="op">)</span><span class="op">[[</span><span class="va">condition</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">batch_demo</span><span class="op">)</span><span class="op">$</span><span class="va">DemoBatch</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span>, <span class="va">groups</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">diagnostic</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/diagnose_batch.html">diagnose_batch</a></span><span class="op">(</span><span class="va">batch_demo</span>, <span class="st">"DemoBatch"</span>, <span class="va">condition</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">association_table</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">design_diagnostics</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">heatmap</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">p</span> <span class="kw">in</span> <span class="va">diagnostic</span><span class="op">$</span><span class="va">composition_plots</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">diagnostic</span><span class="op">$</span><span class="va">design_diagnostics</span><span class="op">$</span><span class="va">full_rank</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">diagnostic</span><span class="op">$</span><span class="va">design_diagnostics</span><span class="op">$</span><span class="va">residual_df</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">corrected_demo</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/batch_correct.html">batch_correct</a></span><span class="op">(</span><span class="va">batch_demo</span>, <span class="st">"DemoBatch"</span>, bio_variables <span class="op">=</span> <span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/compare_batch_pca.html">compare_batch_pca</a></span><span class="op">(</span><span class="va">batch_demo</span>, <span class="va">corrected_demo</span>, <span class="st">"DemoBatch"</span>, <span class="va">condition</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">before</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">after</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<pre><code><span><span class="co">##       batch           covariate     method association  n n_missing label</span></span>
+<span><span class="co">## 1 DemoBatch differentiation_day Cramer's V           0 42         0  0.00</span></span>
+<span><span class="co">## $design_matrix</span></span>
+<span><span class="co">##         (Intercept) DemoBatch2 differentiation_dayday_10</span></span>
+<span><span class="co">## Day0_1            1          0                         0</span></span>
+<span><span class="co">## Day0_2            1          1                         0</span></span>
+<span><span class="co">## Day0_3            1          0                         0</span></span>
+<span><span class="co">## Day0_4            1          1                         0</span></span>
+<span><span class="co">## Day0_5            1          0                         0</span></span>
+<span><span class="co">## Day0_6            1          1                         0</span></span>
+<span><span class="co">## Day28_1           1          0                         0</span></span>
+<span><span class="co">## Day28_2           1          1                         0</span></span>
+<span><span class="co">## Day28_3           1          0                         0</span></span>
+<span><span class="co">## Day28_4           1          1                         0</span></span>
+<span><span class="co">## Day28_5           1          0                         0</span></span>
+<span><span class="co">## Day28_6           1          1                         0</span></span>
+<span><span class="co">## Day03_1           1          0                         0</span></span>
+<span><span class="co">## Day03_2           1          1                         0</span></span>
+<span><span class="co">## Day03_3           1          0                         0</span></span>
+<span><span class="co">## Day03_4           1          1                         0</span></span>
+<span><span class="co">## Day03_5           1          0                         0</span></span>
+<span><span class="co">## Day03_6           1          1                         0</span></span>
+<span><span class="co">## Day07_1           1          0                         0</span></span>
+<span><span class="co">## Day07_2           1          1                         0</span></span>
+<span><span class="co">## Day07_3           1          0                         0</span></span>
+<span><span class="co">## Day07_4           1          1                         0</span></span>
+<span><span class="co">## Day07_5           1          0                         0</span></span>
+<span><span class="co">## Day07_6           1          1                         0</span></span>
+<span><span class="co">## Day10_1           1          0                         1</span></span>
+<span><span class="co">## Day10_2           1          1                         1</span></span>
+<span><span class="co">## Day10_3           1          0                         1</span></span>
+<span><span class="co">## Day10_4           1          1                         1</span></span>
+<span><span class="co">## Day10_5           1          0                         1</span></span>
+<span><span class="co">## Day10_6           1          1                         1</span></span>
+<span><span class="co">## Day14_1           1          0                         0</span></span>
+<span><span class="co">## Day14_2           1          1                         0</span></span>
+<span><span class="co">## Day14_3           1          0                         0</span></span>
+<span><span class="co">## Day14_4           1          1                         0</span></span>
+<span><span class="co">## Day14_5           1          0                         0</span></span>
+<span><span class="co">## Day14_6           1          1                         0</span></span>
+<span><span class="co">## Day21_1           1          0                         0</span></span>
+<span><span class="co">## Day21_2           1          1                         0</span></span>
+<span><span class="co">## Day21_3           1          0                         0</span></span>
+<span><span class="co">## Day21_4           1          1                         0</span></span>
+<span><span class="co">## Day21_5           1          0                         0</span></span>
+<span><span class="co">## Day21_6           1          1                         0</span></span>
+<span><span class="co">##         differentiation_dayday_14 differentiation_dayday_21</span></span>
+<span><span class="co">## Day0_1                          0                         0</span></span>
+<span><span class="co">## Day0_2                          0                         0</span></span>
+<span><span class="co">## Day0_3                          0                         0</span></span>
+<span><span class="co">## Day0_4                          0                         0</span></span>
+<span><span class="co">## Day0_5                          0                         0</span></span>
+<span><span class="co">## Day0_6                          0                         0</span></span>
+<span><span class="co">## Day28_1                         0                         0</span></span>
+<span><span class="co">## Day28_2                         0                         0</span></span>
+<span><span class="co">## Day28_3                         0                         0</span></span>
+<span><span class="co">## Day28_4                         0                         0</span></span>
+<span><span class="co">## Day28_5                         0                         0</span></span>
+<span><span class="co">## Day28_6                         0                         0</span></span>
+<span><span class="co">## Day03_1                         0                         0</span></span>
+<span><span class="co">## Day03_2                         0                         0</span></span>
+<span><span class="co">## Day03_3                         0                         0</span></span>
+<span><span class="co">## Day03_4                         0                         0</span></span>
+<span><span class="co">## Day03_5                         0                         0</span></span>
+<span><span class="co">## Day03_6                         0                         0</span></span>
+<span><span class="co">## Day07_1                         0                         0</span></span>
+<span><span class="co">## Day07_2                         0                         0</span></span>
+<span><span class="co">## Day07_3                         0                         0</span></span>
+<span><span class="co">## Day07_4                         0                         0</span></span>
+<span><span class="co">## Day07_5                         0                         0</span></span>
+<span><span class="co">## Day07_6                         0                         0</span></span>
+<span><span class="co">## Day10_1                         0                         0</span></span>
+<span><span class="co">## Day10_2                         0                         0</span></span>
+<span><span class="co">## Day10_3                         0                         0</span></span>
+<span><span class="co">## Day10_4                         0                         0</span></span>
+<span><span class="co">## Day10_5                         0                         0</span></span>
+<span><span class="co">## Day10_6                         0                         0</span></span>
+<span><span class="co">## Day14_1                         1                         0</span></span>
+<span><span class="co">## Day14_2                         1                         0</span></span>
+<span><span class="co">## Day14_3                         1                         0</span></span>
+<span><span class="co">## Day14_4                         1                         0</span></span>
+<span><span class="co">## Day14_5                         1                         0</span></span>
+<span><span class="co">## Day14_6                         1                         0</span></span>
+<span><span class="co">## Day21_1                         0                         1</span></span>
+<span><span class="co">## Day21_2                         0                         1</span></span>
+<span><span class="co">## Day21_3                         0                         1</span></span>
+<span><span class="co">## Day21_4                         0                         1</span></span>
+<span><span class="co">## Day21_5                         0                         1</span></span>
+<span><span class="co">## Day21_6                         0                         1</span></span>
+<span><span class="co">##         differentiation_dayday_28 differentiation_dayday_3</span></span>
+<span><span class="co">## Day0_1                          0                        0</span></span>
+<span><span class="co">## Day0_2                          0                        0</span></span>
+<span><span class="co">## Day0_3                          0                        0</span></span>
+<span><span class="co">## Day0_4                          0                        0</span></span>
+<span><span class="co">## Day0_5                          0                        0</span></span>
+<span><span class="co">## Day0_6                          0                        0</span></span>
+<span><span class="co">## Day28_1                         1                        0</span></span>
+<span><span class="co">## Day28_2                         1                        0</span></span>
+<span><span class="co">## Day28_3                         1                        0</span></span>
+<span><span class="co">## Day28_4                         1                        0</span></span>
+<span><span class="co">## Day28_5                         1                        0</span></span>
+<span><span class="co">## Day28_6                         1                        0</span></span>
+<span><span class="co">## Day03_1                         0                        1</span></span>
+<span><span class="co">## Day03_2                         0                        1</span></span>
+<span><span class="co">## Day03_3                         0                        1</span></span>
+<span><span class="co">## Day03_4                         0                        1</span></span>
+<span><span class="co">## Day03_5                         0                        1</span></span>
+<span><span class="co">## Day03_6                         0                        1</span></span>
+<span><span class="co">## Day07_1                         0                        0</span></span>
+<span><span class="co">## Day07_2                         0                        0</span></span>
+<span><span class="co">## Day07_3                         0                        0</span></span>
+<span><span class="co">## Day07_4                         0                        0</span></span>
+<span><span class="co">## Day07_5                         0                        0</span></span>
+<span><span class="co">## Day07_6                         0                        0</span></span>
+<span><span class="co">## Day10_1                         0                        0</span></span>
+<span><span class="co">## Day10_2                         0                        0</span></span>
+<span><span class="co">## Day10_3                         0                        0</span></span>
+<span><span class="co">## Day10_4                         0                        0</span></span>
+<span><span class="co">## Day10_5                         0                        0</span></span>
+<span><span class="co">## Day10_6                         0                        0</span></span>
+<span><span class="co">## Day14_1                         0                        0</span></span>
+<span><span class="co">## Day14_2                         0                        0</span></span>
+<span><span class="co">## Day14_3                         0                        0</span></span>
+<span><span class="co">## Day14_4                         0                        0</span></span>
+<span><span class="co">## Day14_5                         0                        0</span></span>
+<span><span class="co">## Day14_6                         0                        0</span></span>
+<span><span class="co">## Day21_1                         0                        0</span></span>
+<span><span class="co">## Day21_2                         0                        0</span></span>
+<span><span class="co">## Day21_3                         0                        0</span></span>
+<span><span class="co">## Day21_4                         0                        0</span></span>
+<span><span class="co">## Day21_5                         0                        0</span></span>
+<span><span class="co">## Day21_6                         0                        0</span></span>
+<span><span class="co">##         differentiation_dayday_7</span></span>
+<span><span class="co">## Day0_1                         0</span></span>
+<span><span class="co">## Day0_2                         0</span></span>
+<span><span class="co">## Day0_3                         0</span></span>
+<span><span class="co">## Day0_4                         0</span></span>
+<span><span class="co">## Day0_5                         0</span></span>
+<span><span class="co">## Day0_6                         0</span></span>
+<span><span class="co">## Day28_1                        0</span></span>
+<span><span class="co">## Day28_2                        0</span></span>
+<span><span class="co">## Day28_3                        0</span></span>
+<span><span class="co">## Day28_4                        0</span></span>
+<span><span class="co">## Day28_5                        0</span></span>
+<span><span class="co">## Day28_6                        0</span></span>
+<span><span class="co">## Day03_1                        0</span></span>
+<span><span class="co">## Day03_2                        0</span></span>
+<span><span class="co">## Day03_3                        0</span></span>
+<span><span class="co">## Day03_4                        0</span></span>
+<span><span class="co">## Day03_5                        0</span></span>
+<span><span class="co">## Day03_6                        0</span></span>
+<span><span class="co">## Day07_1                        1</span></span>
+<span><span class="co">## Day07_2                        1</span></span>
+<span><span class="co">## Day07_3                        1</span></span>
+<span><span class="co">## Day07_4                        1</span></span>
+<span><span class="co">## Day07_5                        1</span></span>
+<span><span class="co">## Day07_6                        1</span></span>
+<span><span class="co">## Day10_1                        0</span></span>
+<span><span class="co">## Day10_2                        0</span></span>
+<span><span class="co">## Day10_3                        0</span></span>
+<span><span class="co">## Day10_4                        0</span></span>
+<span><span class="co">## Day10_5                        0</span></span>
+<span><span class="co">## Day10_6                        0</span></span>
+<span><span class="co">## Day14_1                        0</span></span>
+<span><span class="co">## Day14_2                        0</span></span>
+<span><span class="co">## Day14_3                        0</span></span>
+<span><span class="co">## Day14_4                        0</span></span>
+<span><span class="co">## Day14_5                        0</span></span>
+<span><span class="co">## Day14_6                        0</span></span>
+<span><span class="co">## Day21_1                        0</span></span>
+<span><span class="co">## Day21_2                        0</span></span>
+<span><span class="co">## Day21_3                        0</span></span>
+<span><span class="co">## Day21_4                        0</span></span>
+<span><span class="co">## Day21_5                        0</span></span>
+<span><span class="co">## Day21_6                        0</span></span>
+<span><span class="co">## attr(,"assign")</span></span>
+<span><span class="co">## [1] 0 1 2 2 2 2 2 2</span></span>
+<span><span class="co">## attr(,"contrasts")</span></span>
+<span><span class="co">## attr(,"contrasts")$DemoBatch</span></span>
+<span><span class="co">## [1] "contr.treatment"</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## attr(,"contrasts")$differentiation_day</span></span>
+<span><span class="co">## [1] "contr.treatment"</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $rank</span></span>
+<span><span class="co">## [1] 8</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $full_rank</span></span>
+<span><span class="co">## [1] TRUE</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $condition_number</span></span>
+<span><span class="co">## [1] 2.645751</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $n_complete</span></span>
+<span><span class="co">## [1] 42</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $n_excluded</span></span>
+<span><span class="co">## [1] 0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $residual_df</span></span>
+<span><span class="co">## [1] 34</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $recommendation</span></span>
+<span><span class="co">## [1] "Design is full rank; assess imbalance and precision before correction"</span></span></code></pre>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="768"><img src="mass-spectrometry_files/figure-html/unnamed-chunk-10-2.png" class="r-plt" alt="" width="768"></p>
+<pre><code><span><span class="co">## Starting batch correction...</span></span></code></pre>
+<pre><code><span><span class="co">##   - Preserving biological variables: differentiation_day</span></span></code></pre>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-10-3.png" class="r-plt" alt="" width="768"><img src="mass-spectrometry_files/figure-html/unnamed-chunk-10-4.png" class="r-plt" alt="" width="768">
+A full-rank design is necessary but does not establish absence of
+confounding. For inference, consider including real batch covariates in
+the statistical model.</p>
 </div>
 <div class="section level2">
 <h2 id="explore-and-compare-samples">Explore and compare samples<a class="anchor" aria-label="anchor" href="#explore-and-compare-samples"></a>
 </h2>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_PCs.html">plot_PCs</a></span><span class="op">(</span><span class="va">processed</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_umap.html">plot_umap</a></span><span class="op">(</span><span class="va">processed</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span>, seed <span class="op">=</span> <span class="fl">666</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-2.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_hierarchical_cluster.html">plot_hierarchical_cluster</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-3.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"differentiation_day"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">##  day_0  day_3  day_7 day_10 day_14 day_21 day_28 </span></span>
 <span><span class="co">##      6      6      6      6      6      6      6</span></span></code></pre>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day_0"</span>, <span class="st">"day_28"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"differentiation_day"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">de</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/do_limma_binary.html">do_limma_binary</a></span><span class="op">(</span><span class="va">processed</span>,</span>
@@ -273,32 +594,60 @@ illustrative low-abundance missingness assumption.</p>
 <span><span class="co">## 3345     ENO2 5.185223 1.534798e-18 3.091084e-15</span></span>
 <span><span class="co">## 2876    KIF5C 3.894557 2.455937e-18 3.957006e-15</span></span>
 <span><span class="co">## 2858    EDIL3 7.460727 3.306886e-18 4.440045e-15</span></span></code></pre>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">de</span><span class="op">$</span><span class="va">adj.P.Val</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 6360</span></span></code></pre>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_volcano.html">plot_volcano</a></span><span class="op">(</span><span class="va">de</span>, label_col <span class="op">=</span> <span class="st">"PG.Genes"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-4-2.png" class="r-plt" alt="" width="768"></p>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-11-4.png" class="r-plt" alt="" width="768"></p>
 <p>Positive logFC indicates higher abundance at day 28
 (<code>day_28</code>) relative to day 0 (<code>day_0</code>). Use
 BH-adjusted P-values for inference; these example comparisons
 demonstrate the software, not validated biological discoveries.</p>
 </div>
 <div class="section level2">
+<h2 id="protein-abundance-visualization">Protein abundance visualization<a class="anchor" aria-label="anchor" href="#protein-abundance-visualization"></a>
+</h2>
+<p>Use unique feature labels to avoid selecting an ambiguous gene label.
+The following plots use a small set of observed features, not a
+validated biomarker panel.</p>
+<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">processed</span><span class="op">)</span><span class="op">[[</span><span class="st">"PG.Genes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">valid</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">labels</span><span class="op">)</span>, fromLast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">labels</span><span class="op">[</span><span class="va">valid</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">selected</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/compare_protein.html">compare_protein</a></span><span class="op">(</span><span class="va">processed</span>, <span class="va">selected</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, prot_meta_col <span class="op">=</span> <span class="st">"PG.Genes"</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span>, selected_groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day_0"</span>, <span class="st">"day_28"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_proteomics_heatmap.html">plot_proteomics_heatmap</a></span><span class="op">(</span><span class="va">processed</span>, protmeta_col <span class="op">=</span> <span class="st">"PG.Genes"</span>, genes <span class="op">=</span> <span class="va">selected</span>, condition <span class="op">=</span> <span class="st">"differentiation_day"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: Computation failed in `stat_summary()`.</span></span>
+<span><span class="co">## Caused by error in `fun.data()`:</span></span>
+<span><span class="co">## <span style="color: #BBBB00;">!</span> The package "Hmisc" is required.</span></span></code></pre>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="768"></p>
+<pre><code><span><span class="co">## Condition provided. Summarizing replicates into means...</span></span></code></pre>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-12-2.png" class="r-plt" alt="" width="768">
+The abundance plot uses processed values; the heatmap displays relative
+standardized patterns. Plot-level comparisons are not substitutes for
+the primary moderated model.</p>
+</div>
+<div class="section level2">
 <h2 id="pathway-interpretation">Pathway interpretation<a class="anchor" aria-label="anchor" href="#pathway-interpretation"></a>
 </h2>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pathways</span> <span class="op">&lt;-</span> <span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/enrich_pathways.html">enrich_pathways</a></span><span class="op">(</span><span class="va">de</span>,</span>
 <span>  gene_col <span class="op">=</span> <span class="st">"PG.Genes"</span>, uniprot_col <span class="op">=</span> <span class="st">"PG.ProteinGroups"</span>,</span>
 <span>  lfc_threshold <span class="op">=</span> <span class="fl">0.5</span>, fdr_threshold <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  source <span class="op">=</span> <span class="st">"go"</span>, run_gsea <span class="op">=</span> <span class="cn">FALSE</span>, run_kegg <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span>  source <span class="op">=</span> <span class="st">"go"</span>, run_gsea <span class="op">=</span> <span class="cn">TRUE</span>, run_kegg <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span></code></pre>
 <pre><code><span><span class="co">## </span></span></code></pre>
 <pre><code><span><span class="co">## 'select()' returned 1:many mapping between keys and columns</span></span>
 <span><span class="co">## 'select()' returned 1:many mapping between keys and columns</span></span></code></pre>
 <pre><code><span><span class="co">## Processing GO</span></span>
-<span><span class="co">## Processing GO</span></span></code></pre>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<span><span class="co">## Processing GO</span></span>
+<span><span class="co">## Processing GSEA GO</span></span></code></pre>
+<pre><code><span><span class="co">## Warning in gsea(geneList = geneList, gene_sets = geneSets, weight = weight, :</span></span>
+<span><span class="co">## For some pathways, in reality P-values are less than 1e-10. You can set the eps</span></span>
+<span><span class="co">## argument to zero for better estimation.</span></span></code></pre>
+<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">ora_gene_input</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   ENTREZID direction</span></span>
 <span><span class="co">## 1     1272        up</span></span>
@@ -307,7 +656,27 @@ demonstrate the software, not validated biological discoveries.</p>
 <span><span class="co">## 4     2026        up</span></span>
 <span><span class="co">## 5     3800        up</span></span>
 <span><span class="co">## 6    10085        up</span></span></code></pre>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">mapping_summary</span></span></code></pre></div>
+<pre><code><span><span class="co">##                     status Freq</span></span>
+<span><span class="co">## 1 ambiguous_or_conflicting   96</span></span>
+<span><span class="co">## 2          symbol_fallback  159</span></span>
+<span><span class="co">## 3          symbol_resolved   19</span></span>
+<span><span class="co">## 4                  uniprot 7764</span></span>
+<span><span class="co">## 5                 unmapped   18</span></span></code></pre>
+<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">gsea_gene_input</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   ENTREZID     score</span></span>
+<span><span class="co">## 1     2869 11.284195</span></span>
+<span><span class="co">## 2     4137 10.803122</span></span>
+<span><span class="co">## 3     6623  9.288632</span></span>
+<span><span class="co">## 4     1995  9.205165</span></span>
+<span><span class="co">## 5     9118  8.913098</span></span>
+<span><span class="co">## 6     4684  8.752578</span></span></code></pre>
+<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">gsea_dotplot</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">gsea_dotplot</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ora_up"</span>, <span class="st">"ora_down"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">results</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">pathways</span><span class="op">$</span><span class="va">plots</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">nm</span>, <span class="st">"_dotplot"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -348,7 +717,7 @@ demonstrate the software, not validated biological discoveries.</p>
 <span><span class="co">## GO:0099536   242     359   2224         7363</span></span>
 <span><span class="co">## GO:0007267   285     462   2224         7363</span></span>
 <span><span class="co">## GO:0050804   173     240   2224         7363</span></span></code></pre>
-<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-13-2.png" class="r-plt" alt="" width="768"></p>
 <pre><code><span><span class="co">##                    ID                          Description GeneRatio  BgRatio</span></span>
 <span><span class="co">## GO:0022613 GO:0022613 ribonucleoprotein complex biogenesis  354/3187 423/7363</span></span>
 <span><span class="co">## GO:0042254 GO:0042254                  ribosome biogenesis  248/3187 280/7363</span></span>
@@ -384,15 +753,139 @@ demonstrate the software, not validated biological discoveries.</p>
 <span><span class="co">## GO:0016072   207     241   3187         7363</span></span>
 <span><span class="co">## GO:0006397   303     400   3187         7363</span></span>
 <span><span class="co">## GO:0008380   268     370   3187         7363</span></span></code></pre>
-<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-5-2.png" class="r-plt" alt="" width="768"></p>
+<p><img src="mass-spectrometry_files/figure-html/unnamed-chunk-13-3.png" class="r-plt" alt="" width="768"></p>
 <p>The background consists of unique mapped genes with valid comparison
 statistics. Empty enrichment results are valid and should not be
 interpreted as evidence of no biological effect.</p>
 </div>
 <div class="section level2">
-<h2 id="export-the-processed-object">Export the processed object<a class="anchor" aria-label="anchor" href="#export-the-processed-object"></a>
+<h2 id="processing-history-and-export">Processing history and export<a class="anchor" aria-label="anchor" href="#processing-history-and-export"></a>
 </h2>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb104"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".md"</span><span class="op">)</span></span>
+<span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/generate_preprocessing_report.html">generate_preprocessing_report</a></span><span class="op">(</span><span class="va">processed</span>, output_file <span class="op">=</span> <span class="va">report</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Preprocessing report written to: /tmp/RtmpbvZdgr/file23d47ca5c906.md</span></span></code></pre>
+<div class="sourceCode" id="cb106"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning in readLines(report): incomplete final line found on</span></span>
+<span><span class="co">## '/tmp/RtmpbvZdgr/file23d47ca5c906.md'</span></span></code></pre>
+<pre><code><span><span class="co">## # Preprocessing Report</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## _Generated on 2026-12-15_</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 1: apply_min_intensity</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Parameters:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - LOD :  0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 proteins removed.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 2: filter_by_detection_rate</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Parameters:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - feature_percent :  50</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - sample_percent :  0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - detection_assay :  detected</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - order :  features_then_samples</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 1063 features removed; 8056 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 samples removed; 42 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - Measured abundance values were preserved; no below-reference values were replaced or imputed.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 3: filter_by_detection_rate</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Parameters:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - feature_percent :  0</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - sample_percent :  50</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - detection_assay :  detected</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - order :  features_then_samples</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 features removed; 8056 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 0 samples removed; 42 retained.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - Measured abundance values were preserved; no below-reference values were replaced or imputed.</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 4: log2_transform</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 5: median_normalize</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - global median: 13.8489923958831 - additive centering on log2 scale</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## ### Step 6: impute_left_dist</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Parameters:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - shift :  1.8</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - scale :  0.3</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - seed :  666</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - method :  sample</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## **Details:</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## - 18602 values imputed; 0 remain missing.</span></span></code></pre>
+<div class="sourceCode" id="cb109"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ProtPipe2</span><span class="fu">::</span><span class="fu"><a href="../reference/export_protpipe_results.html">export_protpipe_results</a></span><span class="op">(</span><span class="va">processed</span>, output_dir <span class="op">=</span> <span class="st">"protpipe-results"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.table</a></span><span class="op">(</span><span class="va">de</span>, <span class="st">"differential-results.tsv"</span>, sep <span class="op">=</span> <span class="st">"\t"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">pathways</span>, <span class="st">"pathways.rds"</span><span class="op">)</span></span></code></pre></div>
@@ -400,7 +893,7 @@ interpreted as evidence of no biological effect.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb110"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -428,50 +921,55 @@ interpreted as evidence of no biological effect.</p>
 <span><span class="co">##  [3] GenomicRanges_1.64.0        Seqinfo_1.2.0              </span></span>
 <span><span class="co">##  [5] IRanges_2.46.0              S4Vectors_0.50.3           </span></span>
 <span><span class="co">##  [7] BiocGenerics_0.58.1         generics_0.1.4             </span></span>
-<span><span class="co">##  [9] MatrixGenerics_1.24.0       matrixStats_1.5.0          </span></span>
+<span><span class="co">##  [9] MatrixGenerics_1.24.0       matrixStats_1.6.0          </span></span>
 <span><span class="co">## [11] ProtPipe2_0.99.0           </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##   [1] RColorBrewer_1.1-3      jsonlite_2.0.0          tidydr_0.0.7           </span></span>
-<span><span class="co">##   [4] magrittr_2.0.5          ggtangle_0.1.6          farver_2.1.2           </span></span>
-<span><span class="co">##   [7] rmarkdown_2.32          fs_2.1.0                ragg_1.6.0             </span></span>
-<span><span class="co">##  [10] vctrs_0.7.4             memoise_2.0.1           ggtree_4.2.1           </span></span>
-<span><span class="co">##  [13] htmltools_0.5.9         S4Arrays_1.12.1         SparseArray_1.12.3     </span></span>
-<span><span class="co">##  [16] gridGraphics_0.5-1      sass_0.5.0              bslib_0.12.0           </span></span>
-<span><span class="co">##  [19] htmlwidgets_1.6.4       desc_1.4.3              plyr_1.8.9             </span></span>
-<span><span class="co">##  [22] httr2_1.3.0             cachem_1.1.0            igraph_2.3.4           </span></span>
-<span><span class="co">##  [25] lifecycle_1.0.5         pkgconfig_2.0.3         Matrix_1.7-6           </span></span>
-<span><span class="co">##  [28] R6_2.6.1                fastmap_1.2.0           gson_0.2.2             </span></span>
-<span><span class="co">##  [31] digest_0.6.39           aplot_0.3.2             enrichplot_1.32.1      </span></span>
-<span><span class="co">##  [34] ggnewscale_0.5.2        patchwork_1.3.2         AnnotationDbi_1.74.0   </span></span>
-<span><span class="co">##  [37] aisdk_1.4.12            ps_1.9.3                textshaping_1.1.0      </span></span>
-<span><span class="co">##  [40] RSQLite_3.54.1          org.Hs.eg.db_3.23.1     labeling_0.4.3         </span></span>
-<span><span class="co">##  [43] httr_1.4.9              polyclip_1.10-7         abind_1.4-8            </span></span>
-<span><span class="co">##  [46] compiler_4.6.2          bit64_4.8.6             fontquiver_0.2.1       </span></span>
-<span><span class="co">##  [49] withr_3.0.3             S7_1.0.1                DBI_1.4.0              </span></span>
-<span><span class="co">##  [52] ggforce_0.6.0           MASS_7.3-66             DelayedArray_0.38.2    </span></span>
-<span><span class="co">##  [55] tools_4.6.2             otel_0.3.0              ape_5.8-1              </span></span>
-<span><span class="co">##  [58] scatterpie_0.2.6        glue_1.8.1              callr_3.8.0            </span></span>
-<span><span class="co">##  [61] nlme_3.1-171            GOSemSim_2.38.3         grid_4.6.2             </span></span>
-<span><span class="co">##  [64] cluster_2.1.8.3         reshape2_1.4.5          gtable_0.3.6           </span></span>
-<span><span class="co">##  [67] tidyr_1.3.2             data.table_1.18.6.1     XVector_0.52.0         </span></span>
-<span><span class="co">##  [70] ggrepel_0.9.8           pillar_1.11.1           stringr_1.6.0          </span></span>
-<span><span class="co">##  [73] yulab.utils_0.2.7       limma_3.68.5            splines_4.6.2          </span></span>
-<span><span class="co">##  [76] dplyr_1.2.1             tweenr_2.0.3            treeio_1.36.1          </span></span>
-<span><span class="co">##  [79] lattice_0.23-1          bit_4.6.0               tidyselect_1.2.1       </span></span>
-<span><span class="co">##  [82] fontLiberation_0.1.0    GO.db_3.23.1            Biostrings_2.80.2      </span></span>
-<span><span class="co">##  [85] knitr_1.52              fontBitstreamVera_0.1.1 xfun_0.63              </span></span>
-<span><span class="co">##  [88] statmod_1.5.2           stringi_1.8.9           lazyeval_0.2.3         </span></span>
-<span><span class="co">##  [91] ggfun_0.2.3             yaml_2.3.12             evaluate_1.0.5         </span></span>
-<span><span class="co">##  [94] gdtools_0.6.0           tibble_3.3.1            qvalue_2.44.0          </span></span>
-<span><span class="co">##  [97] ggplotify_0.1.4         cli_3.6.6               systemfonts_1.3.6      </span></span>
-<span><span class="co">## [100] processx_3.10.0         jquerylib_0.1.4         Rcpp_1.1.2             </span></span>
-<span><span class="co">## [103] png_0.1-9               parallel_4.6.2          pkgdown_2.2.1          </span></span>
-<span><span class="co">## [106] ggplot2_4.0.5           blob_1.3.0              clusterProfiler_4.20.3 </span></span>
-<span><span class="co">## [109] DOSE_4.6.0              viridisLite_0.4.3       tidytree_0.5.0         </span></span>
-<span><span class="co">## [112] ggiraph_0.9.9           enrichit_0.2.8          scales_1.4.0           </span></span>
-<span><span class="co">## [115] purrr_1.2.2             crayon_1.5.3            rlang_1.3.0            </span></span>
-<span><span class="co">## [118] KEGGREST_1.52.2</span></span></code></pre>
+<span><span class="co">##   [1] RColorBrewer_1.1-3      ggdendro_0.2.0          jsonlite_2.0.0         </span></span>
+<span><span class="co">##   [4] tidydr_0.0.7            umap_0.2.10.0           magrittr_2.0.5         </span></span>
+<span><span class="co">##   [7] ggtangle_0.1.6          farver_2.1.2            rmarkdown_2.32         </span></span>
+<span><span class="co">##  [10] fs_2.1.0                ragg_1.6.0              vctrs_0.7.4            </span></span>
+<span><span class="co">##  [13] memoise_2.0.1           ggtree_4.2.1            askpass_1.2.1          </span></span>
+<span><span class="co">##  [16] rstatix_1.1.0           htmltools_0.5.9         S4Arrays_1.12.1        </span></span>
+<span><span class="co">##  [19] broom_1.0.13            SparseArray_1.12.3      Formula_1.2-6          </span></span>
+<span><span class="co">##  [22] gridGraphics_0.5-1      sass_0.5.0              bslib_0.12.0           </span></span>
+<span><span class="co">##  [25] htmlwidgets_1.6.4       desc_1.4.3              plyr_1.8.9             </span></span>
+<span><span class="co">##  [28] httr2_1.3.0             cachem_1.1.0            igraph_2.3.4           </span></span>
+<span><span class="co">##  [31] lifecycle_1.0.5         pkgconfig_2.0.3         gson_0.2.2             </span></span>
+<span><span class="co">##  [34] Matrix_1.7-6            R6_2.6.1                fastmap_1.2.0          </span></span>
+<span><span class="co">##  [37] digest_0.6.39           aplot_0.3.2             enrichplot_1.32.1      </span></span>
+<span><span class="co">##  [40] ggnewscale_0.5.2        patchwork_1.3.2         AnnotationDbi_1.74.0   </span></span>
+<span><span class="co">##  [43] aisdk_1.4.12            ps_1.9.3                RSpectra_0.16-2        </span></span>
+<span><span class="co">##  [46] textshaping_1.1.0       RSQLite_3.54.1          org.Hs.eg.db_3.23.1    </span></span>
+<span><span class="co">##  [49] ggpubr_1.0.0            labeling_0.4.3          polyclip_1.10-7        </span></span>
+<span><span class="co">##  [52] httr_1.4.9              abind_1.4-8             compiler_4.6.2         </span></span>
+<span><span class="co">##  [55] fontquiver_0.2.1        bit64_4.8.6             withr_3.0.3            </span></span>
+<span><span class="co">##  [58] S7_1.0.1                backports_1.5.1         carData_3.0-6          </span></span>
+<span><span class="co">##  [61] DBI_1.4.0               ggforce_0.6.0           ggsignif_0.6.4         </span></span>
+<span><span class="co">##  [64] MASS_7.3-66             openssl_3.0.0           DelayedArray_0.38.2    </span></span>
+<span><span class="co">##  [67] tools_4.6.2             otel_0.3.0              scatterpie_0.2.6       </span></span>
+<span><span class="co">##  [70] ape_5.8-1               glue_1.8.1              callr_3.8.0            </span></span>
+<span><span class="co">##  [73] nlme_3.1-171            GOSemSim_2.38.3         grid_4.6.2             </span></span>
+<span><span class="co">##  [76] cluster_2.1.8.3         reshape2_1.4.5          gtable_0.3.6           </span></span>
+<span><span class="co">##  [79] tidyr_1.3.2             data.table_1.18.6.1     car_3.1-5              </span></span>
+<span><span class="co">##  [82] XVector_0.52.0          ggrepel_0.9.8           pillar_1.11.1          </span></span>
+<span><span class="co">##  [85] stringr_1.6.0           yulab.utils_0.2.7       limma_3.68.5           </span></span>
+<span><span class="co">##  [88] splines_4.6.2           tweenr_2.0.3            dplyr_1.2.1            </span></span>
+<span><span class="co">##  [91] treeio_1.36.1           lattice_0.23-1          bit_4.6.0              </span></span>
+<span><span class="co">##  [94] tidyselect_1.2.1        fontLiberation_0.1.0    GO.db_3.23.1           </span></span>
+<span><span class="co">##  [97] Biostrings_2.80.2       knitr_1.52              fontBitstreamVera_0.1.1</span></span>
+<span><span class="co">## [100] xfun_0.63               statmod_1.5.2           stringi_1.8.9          </span></span>
+<span><span class="co">## [103] lazyeval_0.2.3          ggfun_0.2.3             yaml_2.3.12            </span></span>
+<span><span class="co">## [106] evaluate_1.0.5          qvalue_2.44.0           gdtools_0.6.0          </span></span>
+<span><span class="co">## [109] tibble_3.3.1            ggplotify_0.1.4         cli_3.6.6              </span></span>
+<span><span class="co">## [112] reticulate_1.48.0       systemfonts_1.3.6       processx_3.10.0        </span></span>
+<span><span class="co">## [115] jquerylib_0.1.4         Rcpp_1.1.2              png_0.1-9              </span></span>
+<span><span class="co">## [118] parallel_4.6.2          pkgdown_2.2.1           ggplot2_4.0.5          </span></span>
+<span><span class="co">## [121] blob_1.3.0              clusterProfiler_4.20.3  DOSE_4.6.0             </span></span>
+<span><span class="co">## [124] viridisLite_0.4.3       tidytree_0.5.0          ggiraph_0.9.9          </span></span>
+<span><span class="co">## [127] enrichit_0.2.8          scales_1.4.0            purrr_1.2.2            </span></span>
+<span><span class="co">## [130] crayon_1.5.3            rlang_1.3.0             cowplot_1.2.0          </span></span>
+<span><span class="co">## [133] KEGGREST_1.52.2</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
